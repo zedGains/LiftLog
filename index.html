@@ -959,6 +959,10 @@ a.form{font-size:12.5px;font-weight:600;color:var(--fg);text-decoration:none;bor
 .panel .mdnote{font-size:12.5px;color:var(--muted);margin:8px 0 0}
 /* quality-of-life pass: icons, tidy workout tab, done / rest screens, steps, streak, progress */
 .hhead .btn{color:var(--fg)}
+html{touch-action:manipulation}
+button,a,.card .main,[data-tab]{-webkit-tap-highlight-color:transparent}
+.btn:active,.card>.main:active,.msrow:active,.dchip:active,.chipbtn:active,.linkbtn:active{transform:scale(.97);transition:transform .06s}
+#tabs [data-tab]:active{opacity:.55}#tabs [data-tab].pressing{opacity:.55}
 .ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;display:inline-block}
 .lbrows .rk.top{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:12.5px;color:#1A1400;flex:none;margin-inline:1px}.rk.r1{background:#E8B923}.rk.r2{background:#C3CAD2}.rk.r3{background:#CF9156}
 .fstk{white-space:nowrap}.fstk .ic,.stkbig .ic{color:var(--orange)}.sklock .ic{width:12px;height:12px}.elitenote .ic{color:var(--accent)}
@@ -1218,7 +1222,7 @@ function refreshTitles(){
   });
 }
 let planPending=0;
-function savePlan(){
+function savePlan(){taskClear();
   plan.rev=Date.now(); ls.set("ll.plan",plan);
   if(state.mode==="db"&&col){
     const payload=JSON.parse(JSON.stringify(plan)); planPending++;
@@ -1601,7 +1605,7 @@ function openPastPicker(){const sh=$("#sheet");const days=dayKeys();let pick=add
     sh.querySelectorAll("[data-ppday]").forEach(b=>b.onclick=()=>{dk=b.dataset.ppday;draw()});
     $("#ppx",sh).onclick=closeSheet;$("#ppgo",sh).onclick=()=>{closeSheet();enterRevisit(pick,dk)}};
   draw();sh.hidden=false;$("#scrim").hidden=false;sh.scrollTop=0;state.open="__past"}
-function logItem(it,d,DATE,dayKey){
+function logItem(it,d,DATE,dayKey){taskClear();
     if(!state.logs[it.id]) state.logs[it.id]={entries:[]};
     const prev=state.logs[it.id].entries.find(e=>e.date===DATE);
     // saved earlier today and started fresh since: add to that log instead of replacing it
@@ -1855,7 +1859,7 @@ function stepKcal(n){const bw=Number(plan.bw);return bw&&n?Math.round(n*0.04*0.7
 function stepAvg(){let t=0,c=0;for(let i=0;i<7;i++){const v=stepsOn(addDays(TODAY,-i));if(v){t+=v;c++}}return c>1?Math.round(t/c):0}
 function stepsCard(){const n=stepsOn(TODAY),g=stepGoal(),avg=stepAvg(),kc=stepKcal(n);
   const acts=(plan.acts||[]).slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(b.at||0)-(a.at||0)).slice(0,5);
-  return `<div class="panel stepsp" id="stepsp"><h2>Steps &amp; activity <button class="infob" id="stepinfo" aria-label="How steps and activity work" title="LiftLog can't read your phone's step counter. Open your phone's Health or Fitness app and type today's number here. Walks, runs and other activity you log count toward your weekly streak.">i</button></h2>
+  return `<div class="panel stepsp" id="stepsp"><h2>Steps &amp; activity <button class="infob" id="stepinfo" aria-label="How steps and activity work" title="LiftLog can't read your phone's step counter. Open your phone's Health or Fitness app and type today's number here. Walks, runs and other activity you log show as active days on your streak card.">i</button></h2>
    <div class="stprow"><div><div class="bignum">${fmtN(n)}</div><div class="sml"><span>steps today</span> · <span>goal ${fmtN(g)}</span></div></div><button class="btn small" id="stepedit">${n?"Update steps":"Add steps"}</button></div>
    <div class="progress" aria-hidden="true"><i style="width:${Math.min(100,Math.round(n/g*100))}%"></i></div>
    ${avg||kc?`<p class="sml">${avg?`<span>7-day average ${fmtN(avg)}</span>`:""}${avg&&kc?" · ":""}${kc?`<span>~${kc} extra kcal from walking today</span>`:""}</p>`:""}
@@ -1876,7 +1880,7 @@ function openSteps(){const sh=$("#sheet");let goal=stepGoal();const n=stepsOn(TO
 function openActivity(){const sh=$("#sheet");let kind="walk",date=TODAY,min="",dist="";const u=isKg()?"km":"mi";
   const read=()=>{const a=$("#acmin",sh),b=$("#acdist",sh);if(a)min=a.value;if(b)dist=b.value};
   const draw=()=>{sh.innerHTML=`<div class="grab"></div><h3 id="sheet-title">Log other activity</h3>
-    <p class="savenote" style="margin-top:0">Walks, runs, classes and sports. They count toward this week's streak and your calories.</p>
+    <p class="savenote" style="margin-top:0">Walks, runs, classes and sports. They show as active days and add to your calories.</p>
     <div class="dlabel">What did you do?</div><div class="dchips" role="group" aria-label="Activity">${actKinds().map(([k,l])=>`<button class="dchip actk ${kind===k?"on":""}" type="button" data-ack="${k}" aria-pressed="${kind===k}">${l}</button>`).join("")}</div>
     <div class="dlabel" style="margin-top:14px">When?</div><div class="dchips" role="group" aria-label="Day">${[[TODAY,"Today"],[addDays(TODAY,-1),"Yesterday"]].map(([v,l])=>`<button class="dchip actk ${date===v?"on":""}" type="button" data-acd="${v}" aria-pressed="${date===v}">${l}</button>`).join("")}</div>
     <div class="acgrid"><div><div class="dlabel" style="margin-top:14px">How long?</div><label class="field stfield"><input id="acmin" inputmode="numeric" value="${esc(min)}" placeholder="30" aria-label="Minutes"><span>min</span></label></div>
@@ -1888,14 +1892,15 @@ function openActivity(){const sh=$("#sheet");let kind="walk",date=TODAY,min="",d
     $("#acsave",sh).onclick=()=>{read();const m=Math.min(600,parseInt(String(min).replace(/[^0-9]/g,""),10)||0);if(!m){toast("Type how many minutes it took");const f=$("#acmin",sh);if(f)f.focus();return}
       const dv=Math.round((parseFloat(String(dist).replace(/,/g,"."))||0)*100)/100;
       plan.acts=[...(plan.acts||[]).slice(-299),{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:date,t:kind,min:m,...(dv>0&&dv<500?{dist:dv,u}:{}),at:Date.now()}];
-      savePlan();closeSheet();render();toast("Saved. It counts toward this week.")}};
+      savePlan();closeSheet();render();toast("Saved as an active day")}};
   draw();sh.hidden=false;$("#scrim").hidden=false;sh.scrollTop=0;state.open="__act"}
 function streakInfo(){const S=badgeStats(),cur=wkStartOf(TODAY),mo=TODAY.slice(0,7),ps=(plan.pauses||[]).filter(Boolean);
-  return {streak:S.streak||0,thisWeek:S.thisWeek||0,target:S.target||1,paused:ps.some(p=>p.w===cur),usedMonth:ps.some(p=>p.w!==cur&&String(p.d||"").slice(0,7)===mo)}}
+  const lift=new Set(sessions().filter(s=>s.date>=cur).map(s=>s.date)),active=new Set((plan.acts||[]).filter(a=>a&&a.d>=cur&&a.d<=addDays(cur,6)&&!lift.has(a.d)).map(a=>a.d)).size;
+  return {active,streak:S.streak||0,thisWeek:S.thisWeek||0,target:S.target||1,paused:ps.some(p=>p.w===cur),usedMonth:ps.some(p=>p.w!==cur&&String(p.d||"").slice(0,7)===mo)}}
 function streakCard(){const s=streakInfo(),hit=s.thisWeek>=s.target;
-  return `<div class="panel streakp" id="streakp"><h2>Streak <button class="infob" id="strinfo" aria-label="How the streak works" title="A week counts when you finish all your planned workouts. Walks and other activity you log count too. If you pause a week, missing it doesn't reset your streak. You get one pause a month.">i</button></h2>
+  return `<div class="panel streakp" id="streakp"><h2>Streak <button class="infob" id="strinfo" aria-label="How the streak works" title="A week counts when you finish all your planned lifting workouts. Walks and other activity show as active days but don't count toward the streak. If you pause a week, missing it doesn't reset your streak. You get one pause a month.">i</button></h2>
    <div class="stkbig">${ic("flame")}<b>${s.streak}</b><span>${s.streak===1?"week":"weeks"}</span>${s.paused?`<em class="pztag">Paused</em>`:""}</div>
-   <p class="sml"><span>${s.thisWeek} of ${s.target} workouts this week</span>${(()=>{if(s.thisWeek>=s.target)return "";try{const m=missedThisWeek();return m.length?` · <span>Still to do: ${m.map(x=>esc(DAYS[x.k].title)).join(", ")}</span>`:""}catch(e){return ""}})()}</p>
+   <p class="sml"><span>${s.thisWeek} of ${s.target} workouts this week</span>${s.active?` · <span class="actd">+${s.active} active day${s.active===1?"":"s"}</span>`:""}${(()=>{if(s.thisWeek>=s.target)return "";try{const m=missedThisWeek();return m.length?` · <span>Still to do: ${m.map(x=>esc(DAYS[x.k].title)).join(", ")}</span>`:""}catch(e){return ""}})()}</p>
    <div class="progress" aria-hidden="true"><i style="width:${Math.min(100,Math.round(s.thisWeek/s.target*100))}%"></i></div>
    ${s.paused?`<p class="sml">This week is paused. Missing it won't break your streak.</p><button class="btn small" id="strunpause" type="button">Undo pause</button>`
      :hit?`<p class="sml">This week is done. Nice work.</p>`
@@ -2183,6 +2188,7 @@ function smSplit(n,exp){
   return ["push","pull","legs","push","pull","legs"].slice(0,6);
 }
 function smSplitName(n){return n<=3?"Full body":n===4?"Upper / Lower":n===5?"Upper / Lower / Push / Pull / Legs":"Push / Pull / Legs"}
+function smWt(a){return a.wt||(a.goal==="lose"?"lose":a.goal==="muscle"?"gain":"both")}
 function smDefaults(){const p=plan.profile||{};return {goal:"muscle",exp:"mid",units:isKg()?"metric":"imperial",w:plan.bw||null,ft:p.ft??null,inch:p.inch??null,age:p.age??null,goalW:null,focus:[],even:false,days:[1,3,5],mins:60,where:"gym",limits:[]}}
 // Advanced: what each day trains, by body part
 const SM_PARTS=["Chest","Back","Shoulders","Biceps","Triceps","Legs","Glutes","Core"];
@@ -2299,11 +2305,13 @@ function smView(){
   else if(s===2){const kg=a.units==="metric";
     body=head("Where are you starting?","Your starting point, so you can see how far you've come. Only you see this.")+
     `<div class="smrow"><span class="lbl" style="margin:0">Units</span>${seg("smunits",[["imperial","lb · ft"],["metric","kg · cm"]],a.units)}</div>
+     <div class="smrow smwt"><span class="lbl" style="margin:0">Your body goal</span>${seg("smwt",[["lose","Lose fat"],["gain","Build muscle"],["both","Both"]],smWt(a))}</div>
+     <p class="savenote smtip" style="margin-top:-4px">${smWt(a)==="lose"?"Your weight should go down. Going down shows green.":smWt(a)==="gain"?"Your weight should go up slowly. Going up shows green.":"Lose fat and build muscle at the same time. Add a goal weight if you also want the scale to go down."}</p>
      <div class="cform smform"><label>Weight<span class="field"><input id="sm-w" inputmode="decimal" value="${a.w?toDispU(a.w,kg):""}" placeholder="${kg?"100":"220"}"><span>${kg?"kg":"lb"}</span></span></label>
      ${kg?`<label>Height<span class="field"><input id="sm-cm" inputmode="numeric" value="${a.ft!=null?Math.round((a.ft*12+(a.inch||0))*2.54):""}" placeholder="178"><span>cm</span></span></label>`
        :`<label>Height<span class="hgt"><span class="field"><input id="sm-ft" inputmode="numeric" value="${a.ft??""}" placeholder="5"><span>ft</span></span><span class="field"><input id="sm-in" inputmode="numeric" value="${a.inch??""}" placeholder="10"><span>in</span></span></span></label>`}
      <label>Age<span class="field"><input id="sm-age" inputmode="numeric" value="${a.age??""}" placeholder="30"><span>years</span></span></label>
-     ${a.goal==="lose"?`<label>Goal weight <small class="opt">optional</small><span class="field"><input id="sm-gw" inputmode="decimal" value="${a.goalW?toDispU(a.goalW,kg):""}" placeholder="${kg?"90":"200"}"><span>${kg?"kg":"lb"}</span></span></label>`:""}</div>
+     ${smWt(a)!=="gain"?`<label>Goal weight <small class="opt">optional</small><span class="field"><input id="sm-gw" inputmode="decimal" value="${a.goalW?toDispU(a.goalW,kg):""}" placeholder="${kg?"90":"200"}"><span>${kg?"kg":"lb"}</span></span></label>`:""}</div>
      <p class="savenote smtip">Used for your calorie estimates and your weight chart. Age adjusts how hard the plan starts. Change it any time in Settings.</p><p class="savenote" id="sm-err" role="alert"></p>`;
     next=`<button class="linkbtn smskip" id="smskip">Skip for now</button>`+next}
   else if(s===3){const sel=a.even?[]:a.focus;
@@ -2364,7 +2372,8 @@ function bindSmart(){const o=state.onb,a=o.a,re=()=>{o.r=null;render()};
   ["sm-w","sm-ft","sm-in","sm-cm","sm-age","sm-gw"].forEach(id=>{const el=document.getElementById(id);if(!el)return;const k="_"+id;if(a[k]!=null&&el.value==="")el.value=a[k];el.addEventListener("input",()=>{a[k]=el.value;try{ls.set("ll.onb",{step:o.step,a,t:Date.now()})}catch(e){}})});
   const go=(n)=>{blockTaps(400,"#smnext,#smback,.smfoot");o.step=n;o.r=null;render();window.scrollTo(0,0)};
   $("#smback").onclick=()=>{if(o.step>1)go(o.step===7&&a.mode!=="adv"?5:o.step-1);else{blockTaps(400,"button,.card");state.onb=null;try{localStorage.removeItem("ll.onb")}catch(e){}render();window.scrollTo(0,0)}};
-  document.querySelectorAll("[data-smgoal]").forEach(b=>b.onclick=()=>{a.goal=b.dataset.smgoal;re()});
+  document.querySelectorAll("[data-smgoal]").forEach(b=>b.onclick=()=>{a.goal=b.dataset.smgoal;a.wt=null;re()});
+  document.querySelectorAll("[data-smwt]").forEach(b=>b.onclick=()=>{a.wt=b.dataset.smwt;re()});
   document.querySelectorAll("[data-smexp]").forEach(b=>b.onclick=()=>{a.exp=b.dataset.smexp;re()});
   document.querySelectorAll("[data-smunits]").forEach(b=>b.onclick=()=>{if(b.dataset.smunits===a.units)return;if(!smReadAbout())return;a.units=b.dataset.smunits;re()});
   document.querySelectorAll("[data-smf],[data-fk]").forEach(b=>b.onclick=()=>{const k=b.dataset.smf||b.dataset.fk;a.even=false;
@@ -2391,7 +2400,7 @@ function smApply(){const o=state.onb,a=o.a,r=o.r||smBuild(a);
   plan.units=a.units;
   if(a.w&&Math.abs(a.w-(Number(plan.bw)||0))>0.05){logWeighIn(a.w);plan.bw=Math.round(a.w*10)/10}
   if(a.age!=null||a.ft!=null) plan.profile={...(plan.profile||{}),age:a.age??(plan.profile||{}).age??null,ft:a.ft??(plan.profile||{}).ft??null,inch:a.inch??(plan.profile||{}).inch??null,updated:Date.now()};
-  plan.goal=a.goal==="lose"?"lose":a.goal==="muscle"?"gain":"maintain";
+  {const wt=smWt(a);plan.goal=wt==="lose"?"lose":wt==="gain"?"gain":(a.goalW&&a.w&&a.goalW<a.w-1?"lose":"maintain")}
   plan.setup={...a,at:Date.now()};
   // the plan is applied like a program, so Plans can show it and you can stop or rebuild it
   const days={};r.sessions.forEach(se=>{days[String(se.wd)]={title:se.title,items:se.items.map(x=>{const L=LIB.find(y=>y.name===x.name);return {name:x.name,g:L?L.g:"",type:L?(L.type||"lift"):"lift",sets:x.sets,reps:x.reps,drop:false}})}});
@@ -2424,7 +2433,7 @@ function welcomeView(){
    <p class="savenote">You can change anything later: swap exercises, add or remove days and sets, or switch programs.</p>
   </div>`;
 }
-function render(){
+function render(){taskClear();
   try{altSync()}catch(e){console.warn(e)}
   try{linSync()}catch(e){console.warn(e)}
   try{if(!state.loading&&!state.needsStart)abEnsureTwins()}catch(e){console.warn(e)}
@@ -3217,7 +3226,8 @@ function updateWod(){updateTimer();const rd=$("#wread");if(!rd)return;const e=wo
 /* ---------- weekly sets per muscle ---------- */
 const MUS_NAME={chest:"Chest",lats:"Lats",midback:"Upper back",traps:"Traps",shoulders:"Front & side delts",reardelts:"Rear delts",biceps:"Biceps",triceps:"Triceps",forearms:"Forearms",abs:"Abs",obliques:"Obliques",lowerback:"Lower back",quads:"Quads",hamstrings:"Hamstrings",glutes:"Glutes",calves:"Calves"};
 const MUS_TGT={chest:[10,20],lats:[10,20],midback:[8,18],traps:[4,14],shoulders:[8,18],reardelts:[6,16],biceps:[8,16],triceps:[6,14],forearms:[2,12],abs:[6,16],obliques:[2,12],lowerback:[2,10],quads:[8,18],hamstrings:[6,14],glutes:[6,16],calves:[6,14]};
-function weekVolume(){const from=wkStartOf(TODAY);const vol={},src={};
+function weekVolume(){return taskMemo("wv",weekVolumeRaw)}
+function weekVolumeRaw(){const from=wkStartOf(TODAY);const vol={},src={};
   sessions().filter(x=>x.date>=from&&x.date<=TODAY).forEach(x=>x.items.forEach(({it,e})=>{if(!it||it.type==="cardio")return;let P=it.p||[],S=it.s||[];
     if(e.alt){const L=LIB.find(y=>y.name===e.alt);if(L){P=L.p||G2M[L.g]||[];S=L.s||[]}}
     const logged=(e.sets||[]).filter(z=>z&&z.k!=="w"&&(z.r||z.w));const n=logged.length||((e.sets||[]).length?0:(it.sets||0));if(!n)return;
@@ -3399,14 +3409,17 @@ function guessDay(id,date){
   for(const k of ks){if(daySections(k).some(s=>s.items.some(x=>ks.length&&Object.keys(DAYS).filter(q=>dayHas(q,x.id)).length===1&&entriesOf(x.id).some(e=>e.date===date&&e.done))))return k}
   return ks[0];
 }
-function sessions(){
-  const map={};
+const TASKC=new Map();function taskClear(){TASKC.clear()}
+function taskMemo(key,fn){if(TASKC.has(key))return TASKC.get(key);const v=fn();if(!TASKC.size)setTimeout(taskClear,0);TASKC.set(key,v);return v}
+function sessions(){return taskMemo("sess",sessionsRaw)}
+function sessionsRaw(){
+  const map={},dayIds={};const idsOf=day=>dayIds[day]||(dayIds[day]=DAYS[day]?daySections(day).flatMap(x=>x.items):[]);
   Object.keys(state.logs).forEach(id=>{
     entriesOf(id).forEach(e=>{if(!e.done)return;const it=itemForLog(id,e);const day=e.day||guessDay(id,e.date);const k=e.date+"|"+day;
       const s=map[k]||(map[k]={date:e.date,day,items:[],loggedAt:Infinity,updatedAt:0});
-      const itm=(DAYS[day]&&daySections(day).flatMap(x=>x.items).find(x=>x.id===id))||it;
+      const itm=idsOf(day).find(x=>x.id===id)||it;
       s.items.push({it:itm,e});s.kcal=(s.kcal||0)+(e.kcal||0);s.loggedAt=Math.min(s.loggedAt,e.loggedAt||e.ts||0);s.updatedAt=Math.max(s.updatedAt,e.ts||0)})});
-  const order=(day,id)=>{const list=DAYS[day]?daySections(day).flatMap(x=>x.items).map(x=>x.id):[];const i=list.indexOf(id);return i<0?99:i};
+  const pos={};const order=(day,id)=>{const m=pos[day]||(pos[day]=Object.fromEntries(idsOf(day).map((x,i)=>[x.id,i])));return m[id]??99};
   return Object.values(map).map(s=>{s.items.sort((a,b)=>order(s.day,a.it.id)-order(s.day,b.it.id));if(s.loggedAt===Infinity)s.loggedAt=0;return s})
     .sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
 }
@@ -4710,11 +4723,11 @@ function medal(b,cls,locked){const id="md"+(++medN),cat=b.cat||catOf(b.id),tier=
    ${deco}<path d="M38 60 33 100 41 94 46 102 50 66z" fill="${rib}"/><path d="M62 60 67 100 59 94 54 102 50 66z" fill="${rib}" style="filter:brightness(.82)"/>${cat==="friends"?crestBlades(2+Math.min(lv,2),11+lv*2,30,50,46,-6,30,L?'style="fill:var(--line)"':`fill="url(#${id}r)"`)+`<path d="M41 18 50 ${3-lv*1.5} 59 18z" ${L?'style="fill:var(--line)"':`fill="url(#${id}r)"`}/>`:""}<path d="${d}" ${rim}/><path d="${d}" transform="translate(50 46) scale(.84) translate(-50 -46)" ${face}/>${ring}${FA&&FA.x&&!L?FA.x:""}${shine}${ic}${spark}</svg></div>`}
 function wkStartOf(date){const [y,m,d]=date.split("-").map(Number);const dt=new Date(y,m-1,d);dt.setDate(dt.getDate()-((dt.getDay()+6)%7));return ymd(dt)}
 function addDays(date,n){const [y,m,d]=date.split("-").map(Number);const dt=new Date(y,m-1,d+n);return ymd(dt)}
-function badgeStats(){
+function badgeStats(){return taskMemo("bs",badgeStatsRaw)}
+function badgeStatsRaw(){
   const ss=sessions().slice().reverse(); const S={workouts:ss.length};
   const target=Math.max(1,[0,1,2,3,4,5,6].filter(i=>schedOf(i)).length||3);
   const perWeek={}; ss.forEach(s=>{const w=wkStartOf(s.date);perWeek[w]=(perWeek[w]||0)+1});
-  {const sd=new Set(ss.map(s=>s.date)),ad=new Set();(plan.acts||[]).forEach(a=>{if(a&&a.d&&!sd.has(a.d)&&!ad.has(a.d)){ad.add(a.d);const w=wkStartOf(a.d);perWeek[w]=(perWeek[w]||0)+1}})}
   const paused=new Set((plan.pauses||[]).map(p=>p&&p.w));
   const curWk=wkStartOf(TODAY); let best=0,run=0,hit=0;
   if(ss.length){let w=wkStartOf(ss[0].date);while(w<=curWk){const ok=(perWeek[w]||0)>=target;if(ok){run++;hit++;best=Math.max(best,run)}else if(paused.has(w)){}else if(w!==curWk)run=0;w=addDays(w,7)}}
@@ -5400,6 +5413,7 @@ let toastH;function toast(msg,ms){let t=$("#toast");if(!t){t=document.createElem
  if((ms||2200)>3000){t.style.cursor="pointer";setTimeout(()=>{const off=()=>{t.hidden=true;document.removeEventListener("pointerdown",off,true)};document.addEventListener("pointerdown",off,true)},250)}}
 
 /* ---------- tabs ---------- */
+$("#tabs").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-tab]");if(b){b.classList.add("pressing");setTimeout(()=>b.classList.remove("pressing"),350)}},{passive:true});
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;if(b.dataset.tab!=="programs")state.builder=null;state.reorder=null;state.stats=null;state.badges=null;state.dayMenu=false;state.settings=false;state.tab=b.dataset.tab==="workout"?(defaultDay()||"workout"):b.dataset.tab;ls.set("ll.tab",state.tab);closeSheet();render();window.scrollTo(0,0)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 /* new day while the app is open: reload so marks move to the right day (and expire once a new week starts) */
