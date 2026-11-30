@@ -907,6 +907,36 @@ a.form{font-size:12.5px;font-weight:600;color:var(--fg);text-decoration:none;bor
 
 
 /* body measurements */
+.ph2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.phfig{margin:0;position:relative;border-radius:12px;overflow:hidden;background:var(--bg);aspect-ratio:3/4;border:1px solid var(--line)}
+.phfig img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+.phfig figcaption{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;background:rgba(10,12,16,.66);color:#fff;font-size:13px;line-height:1.25}
+.phfig figcaption small{display:block;font-size:11.5px;font-weight:500;color:#E4E7EB}
+.phfig figcaption:empty{display:none}
+.phnone{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:var(--muted);font-size:13px;font-weight:600}
+.phnext{border-style:dashed}
+.phlock{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);margin-top:10px}.phlock .ic{flex:none;width:16px;height:16px;margin-top:1px}
+.phdots{display:flex;gap:6px;justify-content:center;margin:2px 0 8px}.phdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.phdots i.on{background:var(--accent)}
+.phcam{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:3/4;background:#1B1E23;margin:8px auto;width:min(100%,44vh)}
+.phcam video,.phcam .phshot,.phcam .phghost{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phcam.mir video{transform:scaleX(-1)}
+.phcam .phghost{opacity:.3;filter:grayscale(1);pointer-events:none}.phcam.live .phghost{mix-blend-mode:screen;opacity:.42}
+.phhow{position:absolute;left:8px;right:8px;top:8px;padding:8px 10px;border-radius:10px;background:rgba(10,12,16,.72);color:#fff;font-size:13.5px;line-height:1.4}
+.phnocam{position:absolute;left:12px;right:12px;bottom:16px;color:#E4E7EB;text-align:center;font-size:13.5px}
+.phshut{all:unset;cursor:pointer;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:66px;height:66px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.28);box-sizing:border-box}
+.phshut:active{background:rgba(255,255,255,.6)}
+.phflip{all:unset;cursor:pointer;position:absolute;bottom:22px;right:16px;width:48px;height:48px;border-radius:50%;background:rgba(10,12,16,.6);color:#fff;display:flex;align-items:center;justify-content:center}.phflip .ic{width:22px;height:22px}
+.phcount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 110px var(--display);color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6);pointer-events:none}.phcount[hidden]{display:none}
+.phtimer{align-items:center}.phtimer .sml{margin:0 4px 0 0}
+.phseg{margin:4px 0 10px}
+.phpick{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-weight:600}.phpick select{flex:1;min-width:0;min-height:44px}
+.phsl{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:3/4;margin:10px 0;background:var(--bg);touch-action:pan-y}
+.phsl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phsl .bar{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;transform:translateX(-1px);pointer-events:none}
+.phsl .knob{position:absolute;top:50%;left:50%;width:42px;height:42px;border-radius:50%;background:#fff;color:#14171B;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none}
+.phsl .tag{position:absolute;top:10px;padding:4px 9px;border-radius:8px;background:rgba(10,12,16,.66);color:#fff;font-size:13px;font-weight:600;pointer-events:none}.phsl .tag.l{left:10px}.phsl .tag.r{right:10px}
+.phsl input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.dchip:disabled{opacity:.45;cursor:default}
 .mslist{display:grid;margin-top:4px}
 .msrow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto 70px 16px;min-height:48px;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:14.5px;width:100%}
 .msrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
@@ -1099,7 +1129,8 @@ const IC={moon:'<path d="M20 14.2A8 8 0 0 1 9.8 4 7.5 7.5 0 1 0 20 14.2z"/>',
  share:'<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>',
  walk:'<circle cx="13" cy="4.500" r="1.800"/><path d="M12.500 8.500l-3 2.500.5 3.500M12.500 8.500l1 5 3 2.500 1 4M12.500 8.500l3.500 1.500 2 2.500M13 14l-2.500 3-2.500 3.500"/>',
  back:'<path d="M15 5l-7 7 7 7"/>',
- down:'<path d="M6 9l6 6 6-6"/>'};
+ down:'<path d="M6 9l6 6 6-6"/>',
+ flip:'<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>'};
 function ic(n,c){return `<svg class="ic${c?" "+c:""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||""}</svg>`}
 const pad=(n)=>String(n).padStart(2,"0");
 const TZ=(()=>{try{const v=JSON.parse(localStorage.getItem("ll.tz"));if(v){new Intl.DateTimeFormat("en-US",{timeZone:v});return v}}catch(e){}return null})();
@@ -2984,7 +3015,7 @@ function showKcalHow(){
   $("#bwupd",sh).onclick=goAbout;
 }
 
-function closeSheet(){if(state.open==="__add")state.pendingSuper=null;$("#sheet").hidden=true;$("#scrim").hidden=true;state.open=null;try{const a=document.activeElement;if(a&&a.blur&&$("#sheet").contains(a))a.blur();setTimeout(()=>window.__llViewFix&&window.__llViewFix(),80)}catch(e){}}
+function closeSheet(){try{phStop()}catch(e){}if(state.open==="__add")state.pendingSuper=null;$("#sheet").hidden=true;$("#scrim").hidden=true;state.open=null;try{const a=document.activeElement;if(a&&a.blur&&$("#sheet").contains(a))a.blur();setTimeout(()=>window.__llViewFix&&window.__llViewFix(),80)}catch(e){}}
 $("#scrim").onclick=closeSheet;
 // keyboard and screen readers: while a pop-up is open, the page behind it can't be reached; closing it returns you to where you were
 (function(){const sh=$("#sheet");let opener=null,openKey=null;
@@ -3269,6 +3300,7 @@ function planView(){
    ${invitePanel()}
    ${stepsCard()}
    ${weightPanel()}
+   ${phCard()}
    ${msCard()}
    ${heatPanel()}
    ${(()=>{const dates=new Set(sessions().map(x=>x.date));const only=(plan.wods||[]).filter(w=>!dates.has(w.date)).slice(-6).reverse();return only.length?`<div class="panel"><h2>Clock results</h2><div class="history">${only.map(w=>`<div><span class="d"><span>${fmtDate(w.date)}</span> · <span>${esc(wodTitle(w))}</span>${w.desc?` · <span dir="auto">${esc(w.desc)}</span>`:""}</span><span class="v">${esc(wodScore(w))}</span></div>`).join("")}</div></div>`:""})()}
@@ -3443,7 +3475,7 @@ async function exportCSV(){
 function inkWeek(){document.querySelectorAll(".week .wk[style*='background']").forEach(b=>{const m=getComputedStyle(b).backgroundColor.match(/[\d.]+/g);if(!m)return;
   const L=m.slice(0,3).map(Number).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});const l=.2126*L[0]+.7152*L[1]+.0722*L[2];
   b.style.color=(1.05/(l+.05))>=((l+.05)/.05)?"#fff":"#0B0F17"})}
-function bindPlan(){try{bindMs()}catch(e){console.warn(e)}{const hm=$("#histmore");if(hm)hm.onclick=()=>{state.histN=(state.histN||15)+15;render()}}bindExtras();try{inkWeek()}catch(e){}bindSkins();bindHistNotes();bindHeat();
+function bindPlan(){try{bindMs()}catch(e){console.warn(e)}try{bindPh()}catch(e){console.warn(e)}{const hm=$("#histmore");if(hm)hm.onclick=()=>{state.histN=(state.histN||15)+15;render()}}bindExtras();try{inkWeek()}catch(e){}bindSkins();bindHistNotes();bindHeat();
   const xr=$("#xrest");if(xr)xr.onchange=()=>ls.set("ll.autoRest",xr.checked);const xp=$("#xpct");if(xp)xp.onchange=()=>{plan.pctRow=xp.checked;savePlan()};const xh=$("#xheat");if(xh)xh.onchange=()=>{plan.heatOff=!xh.checked;savePlan()};const swk=$("#shareweek");if(swk)swk.onclick=()=>shareCard("week",weekRecap());bindLang();bindBadgesPanel();bindBoard();bindFriends();bindInvite();document.querySelectorAll("[data-fbgo]").forEach(b=>b.onclick=()=>openFeedback(b.dataset.fbgo));const we=$("#weekedit2");if(we)we.onclick=openWeekEditor;bindWeight();bindGuide();bindPlates();bindTrainerPanel();bindAvatarPanel();const rt=$("#replaytour2");if(rt)rt.onclick=()=>{state.settings=false;state.tab=defaultDay()||"workout";render();startTour()};
   document.querySelectorAll("[data-np]").forEach(c=>c.onchange=()=>{plan.notify={...(plan.notify||{}),[c.dataset.np]:c.checked};savePlan();toast("Saved")});
   const os2=$("#opensettings");if(os2)os2.onclick=()=>{state.settings=true;render();window.scrollTo(0,0)};
@@ -4296,6 +4328,108 @@ function showUndo(label,onUndo){
   el.querySelector("button").onclick=()=>{clearTimeout(undoT);el.remove();onUndo()};
   undoT=setTimeout(()=>{el.classList.remove("show");el.classList.add("hide");setTimeout(()=>el.remove(),450)},6000);
 }
+
+/* ---------- progress photos (kept on this phone only, never synced) ---------- */
+const PH_POSES=[["flex","Front flex","Face the camera, flex both arms up like a double-biceps."],["side","Side","Turn sideways, raise the arm nearest the camera over your head."],["arms","Arms out","Face the camera, arms straight out to the sides."],["back","Back","Turn your back to the camera, arms straight out to the sides."]];
+const PH={meta:[],ready:false,url:{},db:null};
+function phDB(){if(PH.db)return PH.db;PH.db=new Promise((res,rej)=>{try{const r=indexedDB.open("ll-photos",1);r.onupgradeneeded=()=>{const s=r.result.createObjectStore("p",{keyPath:"id"});s.createIndex("d","d")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return PH.db}
+function phTx(mode,fn){return phDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction("p",mode),st=tx.objectStore("p");let out;const r=fn(st);if(r)r.onsuccess=()=>{out=r.result};tx.oncomplete=()=>res(out);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)}))}
+function phLoad(){return phTx("readonly",st=>{const out=[];const c=st.openCursor();c.onsuccess=()=>{const k=c.result;if(k){const v=k.value;out.push({id:v.id,d:v.d,pose:v.pose,t:v.t});k.continue()}};PH._tmp=out;return null}).then(()=>{PH.meta=(PH._tmp||[]).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);PH.ready=true}).catch(e=>{console.warn("photos",e);PH.ready=true;PH.fail=true})}
+function phPut(rec){return phTx("readwrite",st=>st.put(rec)).then(()=>{PH.meta=PH.meta.filter(m=>m.id!==rec.id);PH.meta.push({id:rec.id,d:rec.d,pose:rec.pose,t:rec.t});PH.meta.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);if(PH.url[rec.id]){URL.revokeObjectURL(PH.url[rec.id]);delete PH.url[rec.id]}})}
+function phGet(id){return phTx("readonly",st=>st.get(id))}
+function phDel(ids){return phTx("readwrite",st=>{ids.forEach(id=>st.delete(id));return null}).then(()=>{PH.meta=PH.meta.filter(m=>!ids.includes(m.id));ids.forEach(id=>{if(PH.url[id]){URL.revokeObjectURL(PH.url[id]);delete PH.url[id]}})})}
+function phURL(id){if(PH.url[id])return Promise.resolve(PH.url[id]);return phGet(id).then(r=>r&&r.blob?(PH.url[id]=URL.createObjectURL(r.blob)):"")}
+function phHydrate(root){(root||document).querySelectorAll("img[data-phid]").forEach(im=>{const id=im.dataset.phid;if(im.dataset.on===id)return;im.dataset.on=id;phURL(id).then(u=>{if(u&&im.dataset.phid===id)im.src=u})})}
+function phDates(){return [...new Set(PH.meta.map(m=>m.d))]}
+function phOf(d,pose){return PH.meta.find(m=>m.d===d&&m.pose===pose)}
+function phWeight(d){const L=(plan.weighins||[]).filter(x=>x&&x.w>0);let best=null,bd=99;L.forEach(x=>{const g=Math.abs((new Date(x.d)-new Date(d))/864e5);if(g<bd){bd=g;best=x}});return best&&bd<=3?best.w:0}
+function phWaist(d){try{const S=msSeries("waist");let best=null,bd=99;S.forEach(x=>{const g=Math.abs((new Date(x.d)-new Date(d))/864e5);if(g<bd){bd=g;best=x}});return best&&bd<=7?best.v:0}catch(e){return 0}}
+function phGap(a,b){return Math.round((new Date(b)-new Date(a))/864e5)}
+function phSpan(n){const m=Math.round(n/30.4);return n<14?`${n} day${n===1?"":"s"}`:n<28?`${Math.round(n/7)} weeks`:m===1?"1 month":`${m} months`}
+function phW(d){const w=phWeight(d);return w?`<bdi dir="ltr">${toDisp(w)} ${wU()}</bdi>`:""}
+function phCap(d){const w=phWeight(d),wa=phWaist(d);return [w?`<bdi dir="ltr">${toDisp(w)} ${wU()}</bdi>`:"",wa?`<span>Waist</span> <bdi dir="ltr">${msFmt(wa)} ${msU()}</bdi>`:""].filter(Boolean).join(" · ")}
+function phFig(m,title,sub){return `<figure class="phfig">${m?`<img data-phid="${m.id}" alt="${esc(title)}">`:`<div class="phnone"><span>No photo</span></div>`}<figcaption><b>${esc(title)}</b>${sub?`<small>${sub}</small>`:""}</figcaption></figure>`}
+function phCard(){const D=phDates();const info=`<button class="infob" id="phinfo" type="button" aria-label="How progress photos work" title="Take the same 4 poses every 2 to 4 weeks, in the morning before eating, in the same spot and light. Photos stay on this phone only. They are never uploaded or synced, so they won't move to a new phone, and deleting the app or clearing its data deletes them.">i</button>`;
+  const head=`<div class="mdhead"><h2 style="margin:0">Progress photos ${info}</h2><button class="btn small primary" id="phgo" type="button">+ Photos</button></div>`;
+  const lock=`<div class="phlock">${ic("lock")}<span>Photos stay on this phone only. They are never uploaded or synced.</span></div>`;
+  if(!PH.ready)return `<div class="panel" id="phpanel">${head}</div>`;
+  if(PH.fail)return `<div class="panel" id="phpanel">${head}<p class="sml"><span>This browser won't let LiftLog save photos. Private browsing can block it.</span></p></div>`;
+  if(!D.length)return `<div class="panel" id="phpanel">${head}<p class="sml"><span>Take 4 quick poses now and every few weeks. Side by side, they show changes the scale and mirror miss.</span></p>${lock}</div>`;
+  const a=D[0],b=D[D.length-1],since=phGap(b,ymd());
+  const pose=(PH_POSES.find(([k])=>phOf(a,k)&&phOf(b,k))||PH_POSES.find(([k])=>phOf(b,k))||PH_POSES[0])[0];
+  const nxt=since>=14?`<span>Time for new photos.</span>`:`<span>${(n=>n===1?"Next set in about 1 day.":n<14?`Next set in about ${n} days.`:`Next set in about ${Math.round(n/7)} weeks.`)(14-since)}</span>`;
+  const n=PH.meta.filter(m=>m.d===b).length;
+  return `<div class="panel" id="phpanel">${head}<p class="sml"><span>Last set:</span> <span>${fmtDate(b)}</span> · <span>${n===1?"1 pose":`${n} poses`}</span><br>${nxt}</p>
+   ${D.length>1?`<div class="ph2">${phFig(phOf(a,pose),"Start",[fmtDate(a),phW(a)].filter(Boolean).join(" · "))}${phFig(phOf(b,pose),phSpan(phGap(a,b)),[fmtDate(b),phW(b)].filter(Boolean).join(" · "))}</div>
+   <button class="btn" id="phcmp" type="button" style="width:100%">Compare all poses</button>`:`<div class="ph2">${phFig(phOf(b,pose),"Start",fmtDate(b))}<figure class="phfig phnext"><div class="phnone"><span>Your next set goes here</span></div></figure></div>`}${lock}</div>`}
+function bindPh(){const q=id=>document.getElementById(id);const g=q("phgo");if(g)g.onclick=()=>openPhCap();const c=q("phcmp");if(c)c.onclick=()=>openPhCmp();
+  const i=q("phinfo");if(i)i.onclick=()=>toast(i.title,12000);const p=q("phpanel");if(p){phHydrate(p);p.querySelectorAll(".phfig img").forEach(im=>im.onclick=()=>openPhCmp())}
+  if(!PH.ready&&!PH._loading){PH._loading=true;phLoad().then(()=>{if(state.tab==="plan"&&document.getElementById("phpanel")){const el=document.getElementById("phpanel");const t=document.createElement("div");t.innerHTML=phCard();el.replaceWith(t.firstElementChild);bindPh()}})}}
+let phStream=null;function phStop(){if(phStream){try{phStream.getTracks().forEach(t=>t.stop())}catch(e){}phStream=null}clearInterval(PH.cd);PH.cd=null}
+function phShrink(src,mirror){const W=src.videoWidth||src.naturalWidth||src.width,H=src.videoHeight||src.naturalHeight||src.height;const k=Math.min(1,1440/Math.max(W,H));const c=document.createElement("canvas");c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext("2d");if(mirror){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(src,0,0,c.width,c.height);return new Promise(r=>c.toBlob(b=>r(b),"image/jpeg",.84))}
+function phFromFile(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{phShrink(im,false).then(b=>{URL.revokeObjectURL(u);res(b)})};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("bad image"))};im.src=u})}
+function phSave(d,pose,blob){const rec={id:d+"|"+pose,d,pose,blob,t:Date.now()};try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return phPut(rec)}
+function openPhCap(date){const sh=$("#sheet");let d=date||ymd(),i=0,facing=ls.get("ll.phCam","user"),timer=ls.get("ll.phT",10),shot=null,camOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),saved=0;
+  const ghost=pose=>{const L=PH.meta.filter(m=>m.pose===pose&&m.d<d);return L[L.length-1]};
+  const start=()=>{phStop();const v=$("#phv",sh);if(!v||!camOK)return;navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1440},height:{ideal:1920}},audio:false}).then(s=>{if(!$("#phv",sh)||sh.hidden){s.getTracks().forEach(t=>t.stop());return}phStream=s;v.srcObject=s;v.play().catch(()=>{});sh.querySelector(".phcam").classList.add("live")}).catch(()=>{camOK=false;draw()})};
+  const next=()=>{shot=null;i++;if(i>=PH_POSES.length){phStop();closeSheet();render();toast(saved?(saved===1?"1 photo saved":`${saved} photos saved`):"No photos saved");return}draw()};
+  const use=blob=>{const [k]=PH_POSES[i];phSave(d,k,blob).then(()=>{saved++;next()}).catch(()=>toast("Couldn't save the photo. Your phone may be out of space."))};
+  const draw=()=>{const [k,name,how]=PH_POSES[i],g=ghost(k),dt=d!==ymd()&&d!==addDays(ymd(),-1);
+    sh.innerHTML=`<div class="grab"></div><h3 id="sheet-title"><span>Pose ${i+1} of ${PH_POSES.length}</span>: <span>${name}</span></h3>
+    <div class="phdots" aria-hidden="true">${PH_POSES.map((_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</div>
+    ${i===0&&!shot?`<div class="dchips mschips" role="group" aria-label="Date">${[[ymd(),"Today"],[addDays(ymd(),-1),"Yesterday"]].map(([v,l])=>`<button class="dchip ${d===v?"on":""}" type="button" data-phd="${v}" aria-pressed="${d===v}">${l}</button>`).join("")}<label class="dchip msdate ${dt?"on":""}"><span>${dt?fmtDate(d):"Pick a date"}</span><input type="date" id="phdpick" max="${ymd()}" value="${d}" aria-label="Pick a date"></label></div>`:""}
+    <div class="phcam ${facing==="user"?"mir":""}">${shot?`<img class="phshot" src="${shot.u}" alt="">`:`${camOK?`<video id="phv" playsinline muted autoplay></video>`:""}${g?`<img class="phghost" data-phid="${g.id}" alt="">`:""}`}
+      <div class="phhow"><b>${name}</b> · <span>${how}</span> ${g&&!shot?`<span>Line up with the faded outline from last time.</span>`:""}</div>
+      ${!shot&&!camOK?`<div class="phnocam"><span>Use your camera app or pick a photo you already took.</span></div>`:""}<div class="phcount" id="phcount" hidden></div>
+      ${!shot&&camOK?`<button class="phshut" id="phshut" type="button" aria-label="Take photo"></button><button class="phflip" id="phflip" type="button" aria-label="Switch camera">${ic("flip")}</button>`:""}</div>
+    ${shot?`<div class="btns"><button class="btn" id="phre" style="flex:1">Retake</button><button class="btn primary" id="phuse" style="flex:1">Use photo</button></div>`:
+    `${camOK?`<div class="dchips mschips phtimer" role="group" aria-label="Timer"><span class="sml">Timer</span>${[0,5,10].map(s=>`<button class="dchip ${timer===s?"on":""}" type="button" data-pht="${s}" aria-pressed="${timer===s}">${s?s+"s":"Off"}</button>`).join("")}</div>`:""}
+    <div class="btns"><button class="btn" id="phskip" style="flex:1">Skip pose</button><label class="btn ${camOK?"":"primary"}" style="flex:1">${camOK?"Choose from photos":"Take or pick photo"}<input type="file" accept="image/*" id="phfile" hidden></label></div>`}
+    <p class="sml"><span>Tip: morning, before eating, same spot and light each time. Food and water can make your stomach look bigger.</span>${phOf(d,k)?` <span>You already have this pose for this day. A new one replaces it.</span>`:""}</p>
+    <div class="btns"><button class="btn" id="phx" style="flex:1">${saved?"Done":"Cancel"}</button></div>`;
+    phHydrate(sh);
+    sh.querySelectorAll("[data-phd]").forEach(b=>b.onclick=()=>{d=b.dataset.phd;draw()});
+    const dp=$("#phdpick",sh);if(dp)dp.onchange=()=>{if(dp.value&&dp.value<=ymd()){d=dp.value;draw()}};
+    sh.querySelectorAll("[data-pht]").forEach(b=>b.onclick=()=>{timer=+b.dataset.pht;ls.set("ll.phT",timer);sh.querySelectorAll("[data-pht]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)})});
+    $("#phx",sh).onclick=()=>{phStop();closeSheet();if(saved){render();toast(saved===1?"1 photo saved":`${saved} photos saved`)}};
+    const sk=$("#phskip",sh);if(sk)sk.onclick=next;
+    const fl=$("#phflip",sh);if(fl)fl.onclick=()=>{facing=facing==="user"?"environment":"user";ls.set("ll.phCam",facing);sh.querySelector(".phcam").classList.toggle("mir",facing==="user");sh.querySelector(".phcam").classList.remove("live");start()};
+    const fi=$("#phfile",sh);if(fi)fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;phFromFile(f).then(b=>{phStop();shot={b,u:URL.createObjectURL(b)};draw()}).catch(()=>toast("Couldn't open that photo"))};
+    const sht=$("#phshut",sh);if(sht)sht.onclick=()=>{const v=$("#phv",sh);if(!v||!v.videoWidth||PH.cd)return;const snap=()=>{const vv=$("#phv",sh);if(!vv)return;phShrink(vv,facing==="user").then(b=>{phStop();shot={b,u:URL.createObjectURL(b)};draw()})};
+      if(!timer)return snap();let n=timer;const c=$("#phcount",sh);c.hidden=false;c.textContent=n;PH.cd=setInterval(()=>{n--;const cc=$("#phcount",sh);if(!cc){clearInterval(PH.cd);PH.cd=null;return}if(n<=0){clearInterval(PH.cd);PH.cd=null;cc.hidden=true;snap()}else cc.textContent=n},1000)};
+    const re=$("#phre",sh);if(re)re.onclick=()=>{URL.revokeObjectURL(shot.u);shot=null;draw()};
+    const us=$("#phuse",sh);if(us)us.onclick=()=>{const b=shot.b;URL.revokeObjectURL(shot.u);use(b)};
+    if(!shot&&camOK)start()};
+  const go=()=>{draw();sh.hidden=false;$("#scrim").hidden=false;sh.scrollTop=0;state.open="__ph"};
+  if(PH.ready)go();else phLoad().then(go)}
+function openPhCmp(pose,A,B){const sh=$("#sheet");const D=phDates();if(!D.length)return;let a=A||D[0],b=B||D[D.length-1],mode=ls.get("ll.phMode","side");
+  pose=pose||(PH_POSES.find(([k])=>phOf(a,k)&&phOf(b,k))||PH_POSES[0])[0];
+  const draw=()=>{if(!D.includes(a))a=D[0];if(!D.includes(b))b=D[D.length-1];const ma=phOf(a,pose),mb=phOf(b,pose),n=phGap(a,b);
+    const wa=phWeight(a),wb=phWeight(b),za=phWaist(a),zb=phWaist(b),wk=new Set(sessions().filter(s=>s.date>a&&s.date<=b).map(s=>s.date)).size;
+    const sg=v=>(v>0?"+":v<0?"−":"")+Math.abs(v);
+    const sum=[wa&&wb?`<bdi dir="ltr">${sg(Math.round((toDisp(wb)-toDisp(wa))*10)/10)} ${wU()}</bdi>`:"",za&&zb?`<span>Waist</span> <bdi dir="ltr">${sg(Math.round((msShow(zb)-msShow(za))*100)/100)} ${msU()}</bdi>`:"",`<span>${wk===1?"1 workout day logged":`${wk} workout days logged`}</span>`].filter(Boolean);
+    const opt=v=>D.map(x=>`<option value="${x}" ${x===v?"selected":""}>${fmtDate(x)}</option>`).join("");
+    sh.innerHTML=`<div class="grab"></div><h3 id="sheet-title">Compare photos</h3>
+    <div class="seg phseg" role="group" aria-label="View">${[["side","Side by side"],["slide","Slider"]].map(([k,l])=>`<button type="button" class="segb ${mode===k?"on":""}" data-phm="${k}" aria-pressed="${mode===k}">${l}</button>`).join("")}</div>
+    <div class="phpick"><select id="pha" aria-label="First date">${opt(a)}</select><span>vs</span><select id="phb" aria-label="Second date">${opt(b)}</select></div>
+    <div class="dchips mschips" role="group" aria-label="Pose">${PH_POSES.map(([k,l])=>`<button class="dchip ${pose===k?"on":""}" type="button" data-php="${k}" aria-pressed="${pose===k}" ${phOf(a,k)||phOf(b,k)?"":"disabled"}>${l}</button>`).join("")}</div>
+    ${mode==="slide"&&ma&&mb?`<div class="phsl" id="phsl"><img data-phid="${ma.id}" alt="${esc(fmtDate(a))}"><img class="rt" data-phid="${mb.id}" alt="${esc(fmtDate(b))}"><div class="bar"></div><div class="knob" aria-hidden="true">⇆</div><span class="tag l">${fmtDate(a)}</span><span class="tag r">${fmtDate(b)}</span><input type="range" min="0" max="100" value="50" id="phrange" aria-label="Wipe between photos"></div><p class="sml" style="text-align:center"><span>Drag to wipe between the two photos.</span></p>`:
+    `<div class="ph2">${phFig(ma,fmtDate(a),phCap(a))}${phFig(mb,fmtDate(b),phCap(b))}</div>${mode==="slide"?`<p class="sml"><span>The slider needs this pose on both days.</span></p>`:""}`}
+    ${a!==b?`<div class="panel pgp"><div class="lbl">${n===1?"In 1 day":`In ${n} days`}</div><p class="sml" style="margin:2px 0 0">${sum.join(" · ")}</p></div>`:""}
+    <div class="panel pgp"><div class="lbl">Photo days</div><div class="history mshist">${D.slice().reverse().map(x=>{const c=PH.meta.filter(m=>m.d===x).length;return `<div><span class="d">${fmtDate(x)}</span><span class="v">${c===1?"1 pose":`${c} poses`}</span><button class="xbtn" type="button" data-phdel="${x}" aria-label="Delete these photos">✕</button></div>`}).join("")}</div></div>
+    <div class="phlock">${ic("lock")}<span>Photos stay on this phone only. They are never uploaded or synced.</span></div>
+    <div class="btns"><button class="btn" id="phadd" style="flex:1">+ Photos</button><button class="btn" id="closesheet" style="flex:1">Close</button></div>`;
+    phHydrate(sh);
+    sh.querySelectorAll("[data-phm]").forEach(x=>x.onclick=()=>{mode=x.dataset.phm;ls.set("ll.phMode",mode);draw()});
+    sh.querySelectorAll("[data-php]").forEach(x=>x.onclick=()=>{pose=x.dataset.php;draw()});
+    $("#pha",sh).onchange=e=>{a=e.target.value;draw()};$("#phb",sh).onchange=e=>{b=e.target.value;draw()};
+    const r=$("#phrange",sh);if(r){const sl=$("#phsl",sh);const up=()=>{const v=r.value;sl.querySelector(".rt").style.clipPath=`inset(0 0 0 ${v}%)`;sl.querySelector(".bar").style.left=v+"%";sl.querySelector(".knob").style.left=v+"%"};r.oninput=up;up()}
+    sh.querySelectorAll(".ph2 img").forEach(im=>im.onclick=()=>{mode="slide";ls.set("ll.phMode",mode);draw()});
+    $("#closesheet",sh).onclick=closeSheet;$("#phadd",sh).onclick=()=>openPhCap();
+    sh.querySelectorAll("[data-phdel]").forEach(x=>x.onclick=()=>{const day=x.dataset.phdel,ids=PH.meta.filter(m=>m.d===day).map(m=>m.id);
+      Promise.all(ids.map(id=>phGet(id))).then(recs=>phDel(ids).then(()=>{D.splice(D.indexOf(day),1);render();if(D.length)draw();else closeSheet();
+        showUndo("Photos deleted",()=>Promise.all(recs.filter(Boolean).map(rr=>phPut(rr))).then(()=>{render();if(state.open==="__ph"&&!sh.hidden)openPhCmp(pose,a,b)}))}))})};
+  draw();sh.hidden=false;$("#scrim").hidden=false;sh.scrollTop=0;state.open="__ph"}
 
 /* ---------- my notes per exercise ---------- */
 const noteKey=(it)=>String(it.name||"").toLowerCase();
