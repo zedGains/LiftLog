@@ -4461,7 +4461,7 @@ let undoT=null;
 function withUndo(label,fn){
   const snap={plan:JSON.parse(JSON.stringify(plan)),drafts:JSON.parse(JSON.stringify(state.drafts))};
   fn();
-  showUndo(label,()=>{plan=normPlan(snap.plan);state.drafts=snap.drafts;saveDrafts();savePlan();syncDays();rebuildAll();closeSheet();render();toast("Restored")});
+  showUndo(label,()=>{const curRem=plan.rem;plan=normPlan(snap.plan);plan.rem=pickRem({rem:curRem},plan);state.drafts=snap.drafts;saveDrafts();savePlan();syncDays();rebuildAll();closeSheet();render();toast("Restored")});
 }
 function showUndo(label,onUndo){
   let el=$("#undobar"); if(el) el.remove(); clearTimeout(undoT);
@@ -4781,6 +4781,8 @@ function remDefaults(){return [{id:"weigh",kind:"weigh",name:"Weigh in",days:[0,
   {id:"workout",kind:"workout",name:"Workout",days:[],time:"17:30",on:false},
   {id:"bike",kind:"custom",name:"Bike ride",days:[2,4,6],time:"07:00",on:false},
   {id:"measure",kind:"measure",name:"Measure your body",days:[0],every:2,anchor:wkStartOf(ymd()),time:"07:00",on:false}]}
+/* reminders survive syncs from other devices: keep whichever copy was changed last, and never lose them to a copy that has none */
+function pickRem(a,b){const ra=a&&a.rem&&Array.isArray(a.rem.list)?a.rem:null,rb=b&&b.rem&&Array.isArray(b.rem.list)?b.rem:null;if(!rb)return ra||undefined;if(!ra)return rb;return (ra.t||0)>(rb.t||0)?ra:rb}
 function remList(){if(!plan.rem||!Array.isArray(plan.rem.list))plan.rem={list:remDefaults()};return plan.rem.list}
 function remDays(r){return r.kind==="workout"?trainDays():(r.days||[])}
 function remTime(t){const [h,m]=String(t||"07:00").split(":").map(Number);return new Date(2000,0,1,h||0,m||0).toLocaleTimeString(LOC,{hour:"numeric",minute:"2-digit"})}
@@ -4864,7 +4866,7 @@ function openRemEdit(id){const sh=$("#sheet");const L=remList();const src=id?L.f
       if(r.kind!=="workout"&&!r.days.length){toast("Pick at least one day");return}if(tm.value)r.time=tm.value;if(r.kind==="measure"&&!r.anchor)r.anchor=wkStartOf(ymd());
       const l=remList(),i=l.findIndex(x=>x.id===r.id);if(i<0)l.push(r);else l[i]=r;plan.rem.t=Date.now();savePlan();closeSheet();render();remAutoSync();toast(r.on?"Reminder saved":"Saved. Turn it on with the switch.")};
     const dl=$("#remdel",sh);if(dl)dl.onclick=()=>{const l=remList(),i=l.findIndex(x=>x.id===r.id),old=l[i];l.splice(i,1);plan.rem.t=Date.now();savePlan();closeSheet();render();remAutoSync();
-      showUndo("Reminder deleted",()=>{remList().splice(Math.min(i,remList().length),0,old);savePlan();render();remAutoSync()})};
+      showUndo("Reminder deleted",()=>{remList().splice(Math.min(i,remList().length),0,old);plan.rem.t=Date.now();savePlan();render();remAutoSync()})};
     const cl=$("#closesheet",sh);if(cl)cl.onclick=closeSheet};
   draw();sh.hidden=false;$("#scrim").hidden=false;sh.scrollTop=0;state.open="__rem"}
 /* calendar: one repeating event per reminder that's on (or all of them if none are on yet) */
@@ -5899,8 +5901,8 @@ render();
         if(doc.id==="_drafts"){draftsDoc=v;return}
         if(doc.id==="_plan"&&v){ if(planPending>0) return;
           if(plan.rev&&(v.rev||0)<=plan.rev){const mg=mergeBw(plan,v);const mm=mergeMs(plan,v);const msChg=mm&&JSON.stringify(mm)!==JSON.stringify(plan.meas||null);if(JSON.stringify(mg.w)!==JSON.stringify(plan.weighins||[])||msChg){plan.weighins=mg.w;plan.bwDel=mg.del;if(mm)plan.meas=mm;chg=true;ls.set("ll.plan",plan);setTimeout(savePlan,50)}return}
-          chg=true; const mine=plan; plan=normPlan(v); plan.rev=v.rev||0;
-          const mg=mergeBw(mine,plan);plan.weighins=mg.w;plan.bwDel=mg.del;const mm=mergeMs(mine,plan),msAdded=mm&&JSON.stringify(mm)!==JSON.stringify(plan.meas||null);if(mm)plan.meas=mm;ls.set("ll.plan",plan); syncDays(); if(mg.added||msAdded)setTimeout(savePlan,50); return}
+          chg=true; const mine=plan; plan=normPlan(v); plan.rev=v.rev||0; const keepRem=pickRem(mine,plan),remLost=keepRem!==plan.rem; plan.rem=keepRem;
+          const mg=mergeBw(mine,plan);plan.weighins=mg.w;plan.bwDel=mg.del;const mm=mergeMs(mine,plan),msAdded=mm&&JSON.stringify(mm)!==JSON.stringify(plan.meas||null);if(mm)plan.meas=mm;ls.set("ll.plan",plan); syncDays(); if(mg.added||msAdded||remLost)setTimeout(savePlan,50); return}
         if(v&&Array.isArray(v.entries))next[doc.id]={entries:v.entries}});
       Object.keys(logPending).forEach(id=>{if(logPending[id]>0&&state.logs[id])next[id]=state.logs[id]});
       if(!chg&&JSON.stringify(next)!==JSON.stringify(state.logs))chg=true;
