@@ -1,7 +1,7 @@
 // LiftLog service worker: makes the app installable and quick to open.
 // Pages and scripts are network-first (so updates show up right away) with a cached fallback for bad gym signal.
 // Database and sign-in requests always go straight to the network.
-const CACHE = "liftlog-v89";
+const CACHE = "liftlog-v90";
 const SHELL = ["./", "index.html", "config.js", "shim.js", "vendor/supabase.js", "manifest.webmanifest", "icons/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
@@ -22,12 +22,14 @@ self.addEventListener("push", (e) => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : "" }; }
   e.waitUntil(self.registration.showNotification(d.title || "LiftLog", {
     body: d.body || "", tag: d.tag || "liftlog", renotify: true,
-    icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { url: d.url || "/" }
+    icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { url: d.url || "/", editUrl: d.editUrl || "" },
+    actions: d.editUrl ? [{ action: "edit", title: d.edit || "Edit reminder" }] : []
   }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const url = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin).href;
+  const dd = e.notification.data || {};
+  const url = new URL((e.action === "edit" && dd.editUrl) || dd.url || "/", self.location.origin).href;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ws) => {
     for (const w of ws) {
       if (new URL(w.url).origin !== self.location.origin || !("focus" in w)) continue;

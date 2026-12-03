@@ -43,7 +43,8 @@ export function dueList(row, now) {
       }
       const label = r.labels && r.labels[D.wd];
       const url = /^\/(?!\/)/.test(String(r.url || "")) ? String(r.url) : "/";
-      out.push({ id: r.id, date: D.date, payload: { title: String(label || r.title || "LiftLog").slice(0, 60), body: String(r.body || "").slice(0, 160), tag: String(r.id).slice(0, 40), url } });
+      const editUrl = /^\/(?!\/)/.test(String(r.editUrl || "")) ? String(r.editUrl) : "";
+      out.push({ id: r.id, date: D.date, payload: { title: String(label || r.title || "LiftLog").slice(0, 60), body: String(r.body || "").slice(0, 160), tag: String(r.id).slice(0, 40), url, ...(editUrl ? { edit: String(r.edit || "Edit reminder").slice(0, 30), editUrl } : {}) } });
       break;
     }
   }
