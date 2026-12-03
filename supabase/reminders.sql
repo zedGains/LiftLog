@@ -1,5 +1,5 @@
 -- LiftLog reminders. Paste this whole file into Supabase → SQL Editor → Run. Safe to run more than once.
--- Then create the Edge Function "reminders" (see README → Reminders).
+-- Then create the Edge Function "reminder" (see README → Reminders).
 
 -- One row per phone/browser that turned on notifications.
 create table if not exists public.push_subs (
@@ -69,7 +69,7 @@ create extension if not exists pg_net;
 select cron.unschedule('liftlog-reminders') where exists (select 1 from cron.job where jobname = 'liftlog-reminders');
 select cron.schedule('liftlog-reminders', '*/5 * * * *', $$
   select net.http_post(
-    url := 'https://rdjkwsuhmsxytmkaspjb.supabase.co/functions/v1/reminders',
+    url := 'https://rdjkwsuhmsxytmkaspjb.supabase.co/functions/v1/reminder',
     headers := '{"Content-Type": "application/json"}'::jsonb,
     body := '{}'::jsonb
   )

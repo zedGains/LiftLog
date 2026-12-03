@@ -71,8 +71,8 @@ One-time setup on Supabase (about 5 minutes, nothing secret to copy):
 
 1. **SQL Editor** → paste all of `supabase/reminders.sql` → **Run**. This makes the tables, turns on `pg_cron` and `pg_net`, and schedules the server to run every 5 minutes.
 2. **Edge Functions** → **Deploy a new function** → **Via Editor**. Name it `reminders`.
-   - Replace the sample code with `supabase/functions/reminders/index.ts`.
-   - Add a second file named `due.js` and paste `supabase/functions/reminders/due.js`.
+   - Replace the sample code with `supabase/functions/reminder/index.ts`.
+   - Add a second file named `due.js` and paste `supabase/functions/reminder/due.js`.
    - Click **Deploy**.
 3. Open the function's **Details**, turn **off** "Verify JWT" (the schedule calls it without a sign-in) and save.
 4. In the app: Settings → Notifications → **Allow notifications**, then **Send a test**.

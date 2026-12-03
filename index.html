@@ -4796,7 +4796,7 @@ function standalone(){return (window.matchMedia&&matchMedia("(display-mode: stan
 function pushState(){const ep=ls.get("ll.pushEp","");if(!pushOK())return isIOS()&&!standalone()?"ios-home":"unsupported";if(Notification.permission==="denied")return "denied";return ep&&Notification.permission==="granted"?"on":"off"}
 function b64u(s){const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))}
 async function pushKey(){const sb=window.__sb;if(!sb)throw new Error("offline");let {data,error}=await sb.rpc("push_public_key");if(error)throw error;
-  if(!data){await fetch((window.LIFTLOG_CONFIG||{}).supabaseUrl+"/functions/v1/reminders",{method:"POST",headers:{"Content-Type":"application/json"},body:'{"init":true}'}).catch(()=>{});({data,error}=await sb.rpc("push_public_key"));if(error)throw error}
+  if(!data){await fetch((window.LIFTLOG_CONFIG||{}).supabaseUrl+"/functions/v1/reminder",{method:"POST",headers:{"Content-Type":"application/json"},body:'{"init":true}'}).catch(()=>{});({data,error}=await sb.rpc("push_public_key"));if(error)throw error}
   if(!data)throw new Error("no key");return data}
 async function pushEnable(){if(Notification.permission!=="granted"){const p=await Notification.requestPermission();if(p!=="granted")throw new Error("denied")}
   const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();const key=await pushKey();
@@ -4809,7 +4809,7 @@ let remT=0;function remAutoSync(){clearTimeout(remT);remT=setTimeout(()=>{remSyn
 function pushMark(kind){const ep=ls.get("ll.pushEp","");if(!ep||!window.__sb)return;window.__sb.rpc("push_mark",{p_endpoint:ep,p_kind:kind,p_day:ymd()}).then(()=>{},()=>{})}
 async function pushOff(){const ep=ls.get("ll.pushEp","");try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
   if(ep&&window.__sb)await window.__sb.rpc("push_remove",{p_endpoint:ep}).then(()=>{},()=>{});ls.set("ll.pushEp","");ls.set("ll.pushHash","")}
-async function pushTest(){const ep=ls.get("ll.pushEp","");const r=await fetch((window.LIFTLOG_CONFIG||{}).supabaseUrl+"/functions/v1/reminders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({test:ep,body:trx("Reminders are working. Harder than last time.")})});if(!r.ok)throw new Error("test "+r.status)}
+async function pushTest(){const ep=ls.get("ll.pushEp","");const r=await fetch((window.LIFTLOG_CONFIG||{}).supabaseUrl+"/functions/v1/reminder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({test:ep,body:trx("Reminders are working. Harder than last time.")})});if(!r.ok)throw new Error("test "+r.status)}
 function remPanel(){const L=remList(),st=pushState();const bell=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${remIcon("custom")}</svg>`;
   const banner=st==="on"?`<div class="pon">${ic("check")}<span><b>Notifications are on for this device.</b> <button class="linkbtn" id="ptest" type="button">Send a test</button> · <button class="linkbtn" id="poff" type="button">Turn off</button></span></div>`
    :st==="ios-home"?`<div class="pbanner">${bell}<div><b>Turn on notifications</b><small>On iPhone, reminders only work from the Home Screen app. In Safari, tap Share, then Add to Home Screen, then open LiftLog from your Home Screen and come back here.</small></div></div>`
