@@ -1,0 +1,42 @@
+// Which reminders are due for one device right now. Plain JS so it can be tested outside Supabase.
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+export const WINDOW_MIN = 20; // the job runs every 5 minutes; a 20-minute window survives a late run
+
+export function validTz(tz) {
+  try { new Intl.DateTimeFormat("en-US", { timeZone: tz }); return true; } catch (_) { return false; }
+}
+
+export function localParts(now, tz) {
+  const f = new Intl.DateTimeFormat("en-US", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "short" });
+  const p = Object.fromEntries(f.formatToParts(now).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, min: (+p.hour % 24) * 60 + +p.minute, wd: WD.indexOf(p.weekday) };
+}
+
+function mondayOf(date) {
+  const [y, m, d] = date.split("-").map(Number);
+  const t = Date.UTC(y, m - 1, d); const wd = new Date(t).getUTCDay();
+  return t - ((wd + 6) % 7) * 864e5;
+}
+
+export function dueList(row, now) {
+  const tz = validTz(row.tz) ? row.tz : "UTC";
+  const L = localParts(now, tz), sent = row.sent || {}, out = [];
+  for (const r of Array.isArray(row.reminders) ? row.reminders : []) {
+    if (!r || !Array.isArray(r.days) || !r.days.includes(L.wd)) continue;
+    const [h, m] = String(r.time || "").split(":").map(Number);
+    if (!(h >= 0 && h < 24 && m >= 0 && m < 60)) continue;
+    const late = L.min - (h * 60 + m);
+    if (late < 0 || late >= WINDOW_MIN) continue;
+    if (sent[r.id] === L.date) continue;
+    if (r.kind === "workout" && row.logged_on === L.date) continue;
+    if (r.kind === "weigh" && row.weighed_on === L.date) continue;
+    const every = Math.max(1, Math.min(8, +r.every || 1));
+    if (every > 1 && /^\d{4}-\d{2}-\d{2}$/.test(r.anchor || "")) {
+      const weeks = Math.round((mondayOf(L.date) - mondayOf(r.anchor)) / (7 * 864e5));
+      if (weeks < 0 || weeks % every) continue;
+    }
+    const label = r.labels && r.labels[L.wd];
+    out.push({ id: r.id, date: L.date, payload: { title: String(label || r.title || "LiftLog").slice(0, 60), body: String(r.body || "").slice(0, 160), tag: String(r.id).slice(0, 40), url: String(r.url || "/").startsWith("/") ? r.url : "/" } });
+  }
+  return out;
+}

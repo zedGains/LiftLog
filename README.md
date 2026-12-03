@@ -60,3 +60,22 @@ Actions artifact (kept 30 days). Add repo secrets `SUPABASE_URL` and `SUPABASE_S
 ## Email
 Sign-up confirmation is off while testing. Before a public launch: set up a custom SMTP sender
 (Supabase → Authentication → Emails → SMTP) with your own domain, then turn **Confirm email** back on.
+
+## Reminders (phone notifications)
+
+Settings → Notifications → Reminders lets people get a phone notification to weigh in, work out, measure, or anything they name.
+The schedule is saved in the plan; each phone that taps **Allow notifications** registers itself with the reminder server.
+"Add to my calendar" needs no server: it downloads a calendar file with the same reminders.
+
+One-time setup on Supabase (about 5 minutes, nothing secret to copy):
+
+1. **SQL Editor** → paste all of `supabase/reminders.sql` → **Run**. This makes the tables, turns on `pg_cron` and `pg_net`, and schedules the server to run every 5 minutes.
+2. **Edge Functions** → **Deploy a new function** → **Via Editor**. Name it `reminders`.
+   - Replace the sample code with `supabase/functions/reminders/index.ts`.
+   - Add a second file named `due.js` and paste `supabase/functions/reminders/due.js`.
+   - Click **Deploy**.
+3. Open the function's **Details**, turn **off** "Verify JWT" (the schedule calls it without a sign-in) and save.
+4. In the app: Settings → Notifications → **Allow notifications**, then **Send a test**.
+
+The notification keys are made by the function itself the first time it runs and kept in `push_config`, which no one can read from the app.
+On iPhone, notifications only work when LiftLog is added to the Home Screen (iOS 16.4 or later).
