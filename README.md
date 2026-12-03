@@ -70,7 +70,7 @@ The schedule is saved in the plan; each phone that taps **Allow notifications** 
 One-time setup on Supabase (about 5 minutes, nothing secret to copy):
 
 1. **SQL Editor** → paste all of `supabase/reminders.sql` → **Run**. This makes the tables, turns on `pg_cron` and `pg_net`, and schedules the server to run every 5 minutes.
-2. **Edge Functions** → **Deploy a new function** → **Via Editor**. Name it `reminders`.
+2. **Edge Functions** → **Deploy a new function** → **Via Editor**. Name it `reminder`.
    - Replace the sample code with `supabase/functions/reminder/index.ts`.
    - Add a second file named `due.js` and paste `supabase/functions/reminder/due.js`.
    - Click **Deploy**.

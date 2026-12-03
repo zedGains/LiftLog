@@ -1,7 +1,7 @@
 // LiftLog service worker: makes the app installable and quick to open.
 // Pages and scripts are network-first (so updates show up right away) with a cached fallback for bad gym signal.
 // Database and sign-in requests always go straight to the network.
-const CACHE = "liftlog-v88";
+const CACHE = "liftlog-v89";
 const SHELL = ["./", "index.html", "config.js", "shim.js", "vendor/supabase.js", "manifest.webmanifest", "icons/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
@@ -29,7 +29,11 @@ self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin).href;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ws) => {
-    for (const w of ws) { if (new URL(w.url).origin === self.location.origin && "focus" in w) { return w.navigate(url).then((c) => (c || w).focus()).catch(() => w.focus()); } }
+    for (const w of ws) {
+      if (new URL(w.url).origin !== self.location.origin || !("focus" in w)) continue;
+      // navigate only works on a window this worker controls; otherwise open the link fresh
+      return w.navigate(url).then((c) => (c || w).focus()).catch(() => self.clients.openWindow(url));
+    }
     return self.clients.openWindow(url);
   }));
 });
