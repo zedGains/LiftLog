@@ -79,3 +79,8 @@ One-time setup on Supabase (about 5 minutes, nothing secret to copy):
 
 The notification keys are made by the function itself the first time it runs and kept in `push_config`, which no one can read from the app.
 On iPhone, notifications only work when LiftLog is added to the Home Screen (iOS 16.4 or later).
+
+## Exercise photos
+`ex/` holds start/finish photos and thumbnails (WebP) for about 270 library exercises, matched by name in `EXPH` inside index.html.
+They come from the free-exercise-db project (github.com/yuhonas/free-exercise-db). Its commercial rights are unclear, so replace them
+with your own or a licensed library before selling. To swap one, overwrite `ex/<key>-0.webp`, `-1.webp` and `-t.webp`.
