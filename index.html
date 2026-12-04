@@ -753,9 +753,10 @@ textarea{all:unset;width:100%;padding:10px 0;font-size:15px;line-height:1.4;whit
 .exbig.sm figure{aspect-ratio:16/9}
 .exbig .yours{position:absolute;inset-inline-end:6px;bottom:6px;padding:2px 8px;border-radius:6px;background:var(--accent);color:var(--accent-ink,#fff);font:700 11px var(--display);letter-spacing:1.5px;text-transform:uppercase}
 .exphotos{margin-block:10px 6px}.exphotos .exbig{margin:0 0 6px}
-.excams{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.excam{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:4px 8px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line)}
-.excam .ic{width:15px;height:15px;color:var(--accent);flex:none}.excam:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.excams{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:end;margin-top:-2px}
+.excams.none{display:flex;align-items:center;gap:4px;justify-content:flex-start}.exnone{font-size:12.5px;color:var(--muted);margin-inline-end:2px}
+.excam{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:32px;height:28px;border-radius:7px;color:var(--accent)}
+.excam .ic{width:18px;height:18px}.excam:hover{background:var(--surface-2)}.excam:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .thw{position:relative;flex:none;display:block;line-height:0}.thw .exph{display:block}
 .camb{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--accent-ink,#fff);box-shadow:0 0 0 2px var(--surface)}
 .camb .ic{width:13px;height:13px}
@@ -1329,8 +1330,8 @@ function exThumb(name,cam){const src=exoURL(name,0)||exSrc(name,0,true);
   const im=`<img class="exph" src="${src}" alt="" width="56" height="56" loading="lazy" decoding="async" ${EXIMG_ERR}>`;
   return cam?`<span class="thw">${im}<span class="camb" data-excam="0" aria-hidden="true">${ic("cam")}</span></span>`:im}
 function exBig(name,sm){const f=[0,1].map(i=>{const src=exSrc(name,i),own=!!exoURL(name,i);return src?`<figure><img src="${src}" alt="" decoding="async" onerror="this.closest('figure').remove()"><figcaption>${i?"Finish":"Start"}</figcaption>${own?`<span class="yours">Yours</span>`:""}</figure>`:""}).join("");
-  const btn=i=>`<button class="excam" type="button" data-excam="${i}">${ic("cam")}<span>${exoURL(name,i)?"Change":exSrc(name,i)?"Use mine":i?"Add finish photo":"Add start photo"}</span></button>`;
-  return `<div class="exphotos">${f?`<div class="exbig${sm?" sm":""}">${f}</div>`:""}<div class="excams">${btn(0)}${btn(1)}</div></div>`}
+  const btn=i=>`<button class="excam" type="button" data-excam="${i}" aria-label="${i?(exoURL(name,i)?"Change finish photo":"Add finish photo"):(exoURL(name,i)?"Change start photo":"Add start photo")}" title="${i?"Finish photo":"Start photo"}">${ic("cam")}</button>`;
+  return `<div class="exphotos">${f?`<div class="exbig${sm?" sm":""}">${f}</div>`:""}<div class="excams${f?"":" none"}">${f?"":`<span class="exnone">Add photos</span>`}${btn(0)}${btn(1)}</div></div>`}
 /* camera / upload screen for one exercise photo; back() returns to where you were */
 function openExCam(name,i0,back0){phStop();const sh=$("#sheet");const prev=state.open;const back=()=>{state.open=prev;back0()};let i=i0||0,step="menu",shot=null,busy=false,facing=ls.get("ll.exCam","user"),timer=ls.get("ll.exT",10),camOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
   const live=()=>state.open==="__exc"&&!sh.hidden;const title=()=>i?"Finish photo":"Start photo";
