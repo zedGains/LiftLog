@@ -1006,6 +1006,7 @@ a.form{font-size:12.5px;font-weight:600;color:var(--fg);text-decoration:none;bor
 .mdbig{font:700 34px/1 var(--mono);font-variant-numeric:tabular-nums}.mdbig small{font:600 15px var(--body);color:var(--muted);margin-inline-start:4px}
 .mdlbl{font:800 11.5px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;display:flex;align-items:center;gap:6px}
 .mdsub{font-size:12.5px;color:var(--muted);margin-top:5px}.panel .md7{margin:6px 0 0}.histmore{margin-top:10px;width:100%}
+.swapchoice{display:grid;gap:10px;margin-top:14px}.swapchoice .btn{display:block;text-align:left;padding:13px 16px;min-height:64px;white-space:normal;height:auto}.swapchoice .btn b{display:block;font-size:17px}.swapchoice .btn small{display:block;font-size:13.5px;font-weight:500;line-height:1.35;opacity:.85;margin-top:3px;text-transform:none;letter-spacing:0}
 .rem{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line)}.remb{all:unset;cursor:pointer;display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;padding:11px 0;min-height:44px}
 .remb .ri{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg)}.remb .ri .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .remb .rt b{display:block;font-size:15.5px}.remb .rt b.acc{color:var(--accent)}.remb .rt small{color:var(--muted);font-size:13.5px;line-height:1.35;display:block}
@@ -3008,11 +3009,11 @@ function renderConfirm(){
      <label>to<span class="field"><input id="cf-r1" inputmode="numeric" value="${r1}"></span></label></div>
     ${it.progMode?`<label class="cfrs">Or reps for each set <small>e.g. 10-8-6-6. Sets it to that many sets.</small><span class="field"><input id="cf-rs" inputmode="text" placeholder="10-8-6-6" autocomplete="off"></span></label>`:""}
     <label class="tick"><input type="checkbox" id="cf-drop" ${it.drop&&!isC?"checked":""}> Drop sets</label>`}
-   <div class="btns"><button class="btn primary" id="cf-plan">${it.addMode?`Add to ${esc(dlab(it))}`:"Replace in my plan"}</button></div>
-   ${it.addMode?`<p class="savenote">${it.progMode?"Adds it to this day of your program.":`Stays in ${esc(dlab(it))} every week. Remove it anytime from the exercise screen.`}</p>`:
-   `<p class="savenote">Stays in ${esc(dlab(it))} ${wkWord} until you switch it back. Your log for it starts fresh, and ${esc(it.name)}'s history is kept.</p>
-   ${it.extra?"":`<div class="btns"><button class="btn" id="cf-today" style="flex:1">Just for today</button></div>
-   <p class="savenote">Logs it in place of ${esc(it.name)} today only, like the alternates.</p>`}`}`;
+   ${it.addMode?`<div class="btns"><button class="btn primary" id="cf-plan">Add to ${esc(dlab(it))}</button></div><p class="savenote">${it.progMode?"Adds it to this day of your program.":`Stays in ${esc(dlab(it))} every week. Remove it anytime from the exercise screen.`}</p>`:
+   `<div class="swapchoice">
+     <button class="btn primary" id="cf-today" type="button"><b>Just for today</b><small><span>Machine taken?</span> <span>Logs it in place of ${esc(it.name)} today only, like the alternates.</span></small></button>
+     <button class="btn" id="cf-plan" type="button"><b>Replace in my plan</b><small>Stays in ${esc(dlab(it))} ${wkWord} until you switch it back. Your log for it starts fresh, and ${esc(it.name)}'s history is kept.</small></button>
+   </div>`}`;
   $("#pkback",sh).onclick=()=>{pk.pick=null;renderPicker(true)};
   $("#cf-plan",sh).onclick=()=>{
     const n=(id,d)=>{const el=$(id,sh);const v=el?parseInt(el.value,10):NaN;return isNaN(v)||v<1?d:Math.min(v,isC?600:12)};
