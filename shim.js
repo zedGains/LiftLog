@@ -49,10 +49,21 @@
       return (s && s.user && s.user.id) || null;
     } catch (e) { return null; }
   }
+  const sUid0 = configured ? storedSessionUid() : null;
   if (configured) {
-    const sUid = storedSessionUid();
+    const sUid = sUid0;
     if (sUid && lsGet(LL_UID) !== sUid) { clearAppStorage(); lsSet(LL_UID, sUid); }
   }
+  /* Photos never leave the phone, so each account (and no-account use) gets its own photo storage on it.
+     The photos already here belong to whoever used the app first. */
+  try {
+    const owner = sUid0 || "local";
+    let map = {}; try { map = JSON.parse(localStorage.getItem("llp.map") || "{}") || {}; } catch (e) {}
+    if (!Object.keys(map).length) map[owner] = "";
+    if (!(owner in map)) { let h = 0; for (const c of owner) h = (h * 31 + c.charCodeAt(0)) >>> 0; map[owner] = "-" + h.toString(36); }
+    localStorage.setItem("llp.map", JSON.stringify(map));
+    window.LL_PHSFX = map[owner];
+  } catch (e) { window.LL_PHSFX = ""; }
 
   /* ---------- downloads (works without an account) ---------- */
   const downloadsApi = Object.freeze({

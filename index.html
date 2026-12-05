@@ -1054,7 +1054,10 @@ a.form{font-size:12.5px;font-weight:600;color:var(--fg);text-decoration:none;bor
 .pbanner .btn{min-height:44px}.pbanner b{display:block}.pbanner small{color:var(--muted);font-size:13.5px;line-height:1.4;display:block;margin-top:2px}.pbanner .btn{margin-top:8px}
 .pon{display:flex;gap:8px;align-items:flex-start;background:var(--bg);border-radius:12px;padding:10px 12px;margin:8px 0 6px;font-size:14px;line-height:1.5}.pon .ic{flex:none;width:18px;height:18px;margin-top:2px;color:var(--ok)}
 .remdays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:6px 0}.remdays button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;height:44px;border-radius:10px;border:1px solid var(--line);font-weight:700;font-size:14px}.remdays button.on{background:var(--fg);color:var(--surface);border-color:var(--fg)}
-label.lbl{display:block}.remonrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 2px;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.remed{display:flex!important;align-items:center;gap:4px;color:var(--accent)!important;font-weight:600;margin-top:2px}.remed .ic{width:13px;height:13px}.remtime{display:block;font:700 24px var(--mono);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;background:var(--surface);color:var(--fg);min-height:48px}
+label.lbl{display:block}.tapsrow small{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:2px;line-height:1.35}
+.taprow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}.taprow small{color:var(--muted);font-size:12px}.taprow .tn{font-weight:700;text-align:end}
+.taptabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.remonrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 2px;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.remed{display:flex!important;align-items:center;gap:4px;color:var(--accent)!important;font-weight:600;margin-top:2px}.remed .ic{width:13px;height:13px}.remtime{display:block;font:700 24px var(--mono);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;background:var(--surface);color:var(--fg);min-height:48px}
 .rpreview{display:flex;gap:10px;align-items:center;background:#1C1F24;color:#fff;border-radius:16px;padding:12px;margin:8px 0 4px}.rpreview .ap{width:40px;height:40px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:none;color:#fff}.rpreview .ap .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .remb .ri{color:var(--accent)!important}
 .remics{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}.remics button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;border:1px solid var(--line);color:var(--fg)}.remics button.on{background:var(--accent);border-color:var(--accent);color:#fff}.remics .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rpreview small{display:block;color:#C9CED6;font-size:13px}
@@ -1326,7 +1329,29 @@ function exKey(name){if(!name)return null;if(!EXPHN){EXPHN=new Map();LIB.forEach
 /* your own exercise photos: kept on this phone (IndexedDB "ll-exph"), keyed by exercise name + 0 start / 1 finish */
 const EXO={db:null,u:new Map(),ready:false};
 function exoN(name){return String(name||"").trim().toLowerCase()}
-function exoDB(){if(EXO.db)return EXO.db;EXO.db=new Promise((res,rej)=>{try{const r=indexedDB.open("ll-exph",1);r.onupgradeneeded=()=>r.result.createObjectStore("p",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return EXO.db}
+/* anonymous tap counts: which buttons get used on which screen, so ones nobody uses can go.
+   Only code names of buttons are sent (like "#signout" or "@mach"), never text, names, numbers or an account id. */
+const TAP={t:0};
+function tapOn(){return ls.get("ll.tapsOff",false)!==true}
+function tapScreen(){try{if(state.stats)return "stats";const sh=$("#sheet");if(sh&&!sh.hidden){const o=String(state.open||"");return o.startsWith("__")?"sheet:"+o.slice(2).toLowerCase():(o&&ALL[o]?"exercise":"sheet")}if(state.tab==="plan"&&state.settings)return "settings";if(state.histView)return "history";return state.tab==="plan"?"log":"home"}catch(e){return "home"}}
+function tapKey(el){const id=el.id||"";if(id&&/^[A-Za-z][\w-]{0,40}$/.test(id))return "#"+id.replace(/\d+/g,"0");
+  for(const a of el.attributes){if(/^data-/.test(a.name)&&!/^data-(noi18n|i18n|tip|tt)$/.test(a.name))return "@"+a.name.slice(5).replace(/[^\w-]/g,"").slice(0,40)}
+  const c=(typeof el.className==="string"&&el.className.trim().split(/\s+/)[0])||el.tagName.toLowerCase();return "."+c.replace(/[^\w-]/g,"").slice(0,40)}
+function tapCount(e){try{if(!tapOn())return;const el=e.target&&e.target.closest&&e.target.closest("button,a,summary,[role=button],[role=switch],[data-excam],label.mbtn");if(!el)return;
+  const s=tapScreen(),i=tapKey(el);if(!/^[#@.][\w-]{1,60}$/.test(i))return;const k=s+"|"+i,day=TODAY;
+  const q=ls.get("ll.tapq",{})||{};const seen=ls.get("ll.tapseen",{d:"",k:{}})||{d:"",k:{}};if(seen.d!==day){seen.d=day;seen.k={}}
+  const r=q[k]||(q[k]={n:0,f:0});r.n=Math.min(500,r.n+1);if(!seen.k[k]){seen.k[k]=1;r.f=1}
+  const ks=Object.keys(q);if(ks.length>300)delete q[ks[0]];ls.set("ll.tapq",q);ls.set("ll.tapseen",seen);
+  if(!TAP.t)TAP.t=setTimeout(tapFlush,180000)}catch(err){}}
+function tapFlush(){TAP.t=0;try{const sb=window.__sb;const q=ls.get("ll.tapq",{})||{};const ks=Object.keys(q);if(!sb||!ks.length||!tapOn()||navigator.onLine===false)return;
+  const rows=ks.map(k=>{const [s,i]=k.split("|");return {s,i,n:String(q[k].n),f:q[k].f?"1":"0"}});ls.set("ll.tapq",{});
+  sb.rpc("ui_tap_add",{p:rows}).then(({error})=>{if(error){const back=ls.get("ll.tapq",{})||{};ks.forEach(k=>{const b=back[k]||(back[k]={n:0,f:0});b.n=Math.min(500,b.n+q[k].n);b.f=b.f||q[k].f});ls.set("ll.tapq",back)}}).catch(()=>{const back=ls.get("ll.tapq",{})||{};ks.forEach(k=>{const b=back[k]||(back[k]={n:0,f:0});b.n=Math.min(500,b.n+q[k].n);b.f=b.f||q[k].f});ls.set("ll.tapq",back)})}catch(e){}}
+document.addEventListener("click",tapCount,true);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")tapFlush()});
+/* delete this account's photos from the phone (used when the account is deleted) */
+function photosWipe(){const sfx=window.LL_PHSFX||"";const close=p=>p?p.then(db=>{try{db.close()}catch(e){}}).catch(()=>{}):Promise.resolve();
+  return Promise.all([close(PH.db),close(EXO.db)]).then(()=>{PH.db=null;EXO.db=null;return Promise.all(["ll-photos","ll-exph"].map(n=>new Promise(r=>{try{const q=indexedDB.deleteDatabase(n+sfx);q.onsuccess=q.onerror=q.onblocked=()=>r()}catch(e){r()}})))})}
+function exoDB(){if(EXO.db)return EXO.db;EXO.db=new Promise((res,rej)=>{try{const r=indexedDB.open("ll-exph"+(window.LL_PHSFX||""),1);r.onupgradeneeded=()=>r.result.createObjectStore("p",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return EXO.db}
 function exoTx(mode,fn){return exoDB().then(db=>new Promise((res,rej)=>{const t=db.transaction("p",mode);const q=fn(t.objectStore("p"));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}))}
 function exoLoad(){return exoTx("readonly",s=>s.getAll()).then(all=>{(all||[]).forEach(r=>{if(r&&r.b&&!EXO.u.has(r.id))EXO.u.set(r.id,URL.createObjectURL(r.b))});EXO.ready=true}).catch(()=>{EXO.ready=true})}
 function exoSave(name,i,b){const id=exoN(name)+"|"+i;return exoTx("readwrite",s=>s.put({id,b,t:Date.now()})).then(()=>{const o=EXO.u.get(id);if(o)URL.revokeObjectURL(o);EXO.u.set(id,URL.createObjectURL(b))})}
@@ -3752,7 +3777,8 @@ function settingsView(){
     <p class="savenote">Rounded to the nearest ${isKg()?"2.5 kg":"5 lb"}.</p></div>
    ${platePanel()}
    ${pg.isOwner&&window.LIFTLOG_RPC?`<button class="navrow" id="ownerstats"><span class="nvic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="nvt"><b>App stats <i class="ownertag">Owner</i></b><small>Sign-ups, active people, workouts, top exercises</small></span><span class="nvgo" aria-hidden="true">›</span></button>`:""}
-   <div class="panel" id="aboutp"><h2>About LiftLog</h2><p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></p><p class="savenote">LiftLog isn't medical advice. Check with a doctor before starting a new program.</p></div>
+   <div class="panel" id="aboutp"><h2>About LiftLog</h2><p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></p>
+    <div class="remonrow tapsrow"><span><b>Help improve LiftLog</b><small>Sends anonymous counts of which buttons get tapped. No names, workouts or account.</small></span><button class="tg ${tapOn()?"on":""}" type="button" role="switch" id="tapsw" aria-checked="${tapOn()}" aria-label="Help improve LiftLog"></button></div><p class="savenote">LiftLog isn't medical advice. Check with a doctor before starting a new program.</p></div>
   </div>`}
 function fmtStamp(ms){if(!ms)return "—";const d=tzD(ms);return d.toLocaleDateString(LOC,{month:"short",day:"numeric"})+" "+d.toLocaleTimeString(LOC,{hour:"numeric",minute:"2-digit"})}
 function isoLocal(ms){if(!ms)return "";const d=tzD(ms);return `${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
@@ -3802,10 +3828,10 @@ function bindPlan(){try{bindMs()}catch(e){console.warn(e)}try{bindPh()}catch(e){
   try{bindRem()}catch(e){console.warn(e)}
   document.querySelectorAll("[data-np]").forEach(c=>c.onchange=()=>{plan.notify={...(plan.notify||{}),[c.dataset.np]:c.checked};savePlan();toast("Saved")});
   const os2=$("#opensettings");if(os2)os2.onclick=()=>{state.settings=true;render();window.scrollTo(0,0)};
-  const cs2=$("#closesettings");if(cs2)cs2.onclick=()=>{state.settings=false;render();window.scrollTo(0,0)};const os=$("#ownerstats");if(os)os.onclick=()=>openStats("owner");const so=$("#signout");if(so)so.onclick=()=>{if(!window.LIFTLOG_ACCOUNT)return;so.disabled=true;so.textContent="Signing out…";Promise.race([pushOff().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>window.LIFTLOG_ACCOUNT.signOut())};
+  const cs2=$("#closesettings");if(cs2)cs2.onclick=()=>{state.settings=false;render();window.scrollTo(0,0)};const os=$("#ownerstats");if(os)os.onclick=()=>openStats("owner");const tw=$("#tapsw");if(tw)tw.onclick=()=>{const on=!tapOn();ls.set("ll.tapsOff",!on);if(!on)ls.set("ll.tapq",{});tw.classList.toggle("on",on);tw.setAttribute("aria-checked",on)};const so=$("#signout");if(so)so.onclick=()=>{if(!window.LIFTLOG_ACCOUNT)return;so.disabled=true;so.textContent="Signing out…";Promise.race([pushOff().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>window.LIFTLOG_ACCOUNT.signOut())};
   const ex=$("#exportme");if(ex)ex.onclick=()=>{ex.disabled=true;window.LIFTLOG_ACCOUNT.exportData().then(()=>toast("Your data is ready")).catch(e=>{if(!(e&&e.code==="declined"))toast("Couldn't download your data. Try again.")}).finally(()=>{ex.disabled=false})};
   const dc=$("#delconfirm"),da=$("#delacct");if(dc&&da){dc.oninput=()=>{da.disabled=dc.value.trim().toUpperCase()!=="DELETE"};
-    da.onclick=()=>{da.disabled=true;da.textContent="Deleting…";Promise.race([pushOff().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>window.LIFTLOG_ACCOUNT.deleteAccount()).catch(()=>{da.disabled=false;da.textContent="Delete my account forever";toast("Couldn't delete your account. Check your connection and try again.")})}}bindPartnerPanel();document.querySelectorAll("[data-mvday]").forEach(b=>b.onclick=()=>moveDay(b.dataset.mvday,+b.dataset.dir));const x=$("#exportcsv");if(x)x.onclick=exportCSV;
+    da.onclick=()=>{da.disabled=true;da.textContent="Deleting…";Promise.race([Promise.all([pushOff().catch(()=>{}),photosWipe()]),new Promise(r=>setTimeout(r,2500))]).then(()=>window.LIFTLOG_ACCOUNT.deleteAccount()).catch(()=>{da.disabled=false;da.textContent="Delete my account forever";toast("Couldn't delete your account. Check your connection and try again.")})}}bindPartnerPanel();document.querySelectorAll("[data-mvday]").forEach(b=>b.onclick=()=>moveDay(b.dataset.mvday,+b.dataset.dir));const x=$("#exportcsv");if(x)x.onclick=exportCSV;
   document.querySelectorAll("[data-wd]").forEach(b=>b.onclick=()=>openWeekDay(+b.dataset.wd));
   document.querySelectorAll("[data-sched]").forEach(b=>b.onclick=()=>{const k=b.dataset.sched;const w=String(state.weekEdit);if(k)plan.schedule[w]=k;else delete plan.schedule[w];savePlan();syncDays();state.weekEdit=null;render();toast(`${WD_LONG[+w]}: ${k?DAYS[k].label:"rest day"}`)});
   document.querySelectorAll("[data-units]").forEach(b=>b.onclick=()=>{plan.units=b.dataset.units;savePlan();render();const a=$("#about");if(a)a.scrollIntoView({block:"start"});toast(isKg()?"Showing kilograms and centimeters":"Showing pounds and feet/inches")});
@@ -3912,7 +3938,7 @@ function communityList(){
    .sort((a,b)=>(!!b.featured-!!a.featured)||(pg.sort==="new"?(b.updatedAt||0)-(a.updatedAt||0):((b.likes*2+b.uses)-(a.likes*2+a.uses))||((b.updatedAt||0)-(a.updatedAt||0))));
 }
 function communityView(){
-  if(state.mode!=="db") return `<div class="plan"><div class="panel"><h2>Community</h2><p>Community programs need your Claude account. Open this app while signed in to browse and share programs. You can still build programs under <b>My programs</b>.</p></div></div>`;
+  if(state.mode!=="db") return `<div class="plan"><div class="panel"><h2>Community</h2><p>Community programs need a LiftLog account. Sign in to browse and share programs. You can still build programs under <b>My programs</b>.</p></div></div>`;
   const list=communityList();
   return `<div class="plan">
    <label class="field search"><input id="pgq" placeholder="Search programs" value="${esc(pg.q)}" aria-label="Search programs" autocomplete="off"></label>
@@ -4390,11 +4416,25 @@ const pct=(a,b)=>b?Math.round(a/b*100)+"%":"—";
 function openStats(kind){state.stats={kind,data:null,err:null,reports:null};render();window.scrollTo(0,0);
   if(kind==="owner"&&window.LIFTLOG_RPC) window.LIFTLOG_RPC("admin_feedback").then(r=>{if(state.stats){state.stats.feedback=r||[];render()}}).catch(()=>{if(state.stats){state.stats.feedback=false;render()}});
   if(kind==="owner"&&window.LIFTLOG_RPC) window.LIFTLOG_RPC("admin_exercise_queue").then(r=>{if(state.stats){state.stats.exq=r||[];render()}}).catch(()=>{if(state.stats){state.stats.exq=false;render()}});
+  if(kind==="owner"&&window.LIFTLOG_RPC) window.LIFTLOG_RPC("admin_taps",{p_days:30}).then(r=>{if(state.stats){state.stats.taps=r||[];render()}}).catch(()=>{if(state.stats){state.stats.taps=false;render()}});
   if(kind==="owner"&&window.LIFTLOG_RPC) window.LIFTLOG_RPC("admin_reports").then(r=>{if(state.stats){state.stats.reports=r||[];render()}}).catch(()=>{if(state.stats){state.stats.reports=false;render()}});
   if(!window.LIFTLOG_RPC){state.stats.err="Stats need an account connection.";render();return}
   window.LIFTLOG_RPC(kind==="owner"?"admin_stats":"my_program_stats").then(d=>{if(state.stats&&state.stats.kind===kind){state.stats.data=d;render()}})
     .catch(e=>{if(state.stats){state.stats.err=/not allowed/i.test(String(e&&e.message))?"Only the app owner can see this.":/function|does not exist|schema cache/i.test(String(e&&e.message))?"Stats aren't set up in the database yet (run stats.sql in Supabase).":"Couldn't load stats. Check your connection and try again.";render()}});
 }
+const TAPSCR={home:"Workout screen",log:"Log tab",exercise:"Exercise screen",settings:"Settings",history:"History",stats:"Stats",sheet:"Pop-up"};
+function tapScr(s){return TAPSCR[s]||(s.startsWith("sheet:")?"Pop-up: "+s.slice(6):s)}
+function tapPanel(S){const t=S.taps;if(t==null)return `<div class="panel" id="tapadmin"><h2>What people tap</h2><p class="savenote">Loading…</p></div>`;
+  if(t===false)return `<div class="panel" id="tapadmin"><h2>What people tap</h2><p class="savenote">Tap counts aren't set up yet (run taps.sql in Supabase).</p></div>`;
+  if(!S.tapNames){S.tapNames={};fetch("tapnames.json").then(r=>r.json()).then(j=>{if(state.stats===S){S.tapNames=j;render()}}).catch(()=>{})}
+  const N=S.tapNames||{},view=S.tapView||"top";const nm=i=>N[i]||i;
+  const row=r=>`<div class="taprow"><span><b data-noi18n>${esc(nm(r.i))}</b><br><small>${esc(tapScr(r.s))}</small></span><span class="tn"><bdi dir="ltr">${r.taps}</bdi> <small>taps</small><br><small><bdi dir="ltr">${r.people}</bdi> people-days</small></span></div>`;
+  let body="";
+  if(view==="top")body=t.slice(0,30).map(row).join("")||`<p class="savenote">No taps counted yet. Check back in a few days.</p>`;
+  else if(view==="low")body=t.slice(-30).reverse().map(row).join("")||`<p class="savenote">No taps counted yet.</p>`;
+  else{const used=new Set(t.map(r=>r.i));const nv=Object.keys(N).filter(k=>!used.has(k)).sort((a,b)=>N[a].localeCompare(N[b]));body=nv.length?nv.map(k=>`<div class="taprow"><span data-noi18n>${esc(N[k])}</span><small>0</small></div>`).join(""):`<p class="savenote">Everything got tapped at least once.</p>`}
+  return `<div class="panel" id="tapadmin"><h2>What people tap</h2><p class="savenote">Last 30 days, anonymous. People-days counts each phone once per day.</p>
+    <div class="taptabs">${[["top","Most used"],["low","Least used"],["never","Never tapped"]].map(([k,l])=>`<button class="mchip ${view===k?"on":""}" type="button" data-tapv="${k}" aria-pressed="${view===k}">${l}</button>`).join("")}</div>${body}</div>`}
 function statsView(){
   const S=state.stats, owner=S.kind==="owner";
   const head=`<header class="dayhead"><div class="row"><div><div class="eyebrow">${owner?"Owner only · counts, no personal data":"Your published programs"}</div><h1>${owner?"App stats":"Creator stats"}</h1></div><button class="btn small" id="statsback">‹ Back</button></div></header>`;
@@ -4413,6 +4453,7 @@ function statsView(){
      <div class="panel"><h2>Community</h2><div class="stats">${tile(d.programs,"programs published")}${tile(d.following,"people following one")}${tile(d.partnerUsers,"track a partner")}</div>
       ${(d.topPrograms||[]).length?`<div class="mx"><div class="mxh"><span>Program</span><span>Using</span><span>Likes</span></div>${d.topPrograms.map(p=>`<div class="mxrow"><span>${esc(p.title||"Untitled")}<small>${p.author?"by "+esc(p.author):""}</small></span><span>${p.using}</span><span>${p.likes}</span></div>`).join("")}</div>`:""}</div>
      <div class="panel"><h2>Units</h2>${hBars(Object.keys(d.units||{}).map(k=>({label:k==="metric"?"kg · cm":k==="imperial"?"lb · ft/in":"Phone default",n:d.units[k]})),"people")}</div>
+     ${tapPanel(S)}
      <div class="panel" id="fbadmin"><h2>Feedback</h2>${S.feedback==null?`<p class="savenote">Loading…</p>`:S.feedback===false?`<p class="savenote">Feedback isn't set up yet (run feedback.sql in Supabase).</p>`:!S.feedback.length?`<p class="savenote">No new feedback.</p>`:
        S.feedback.map(f=>`<div class="rrow"><div><b>${({bug:ic("bug")+" Bug",idea:ic("bulb")+" Idea",confusing:ic("help")+" Confusing",other:ic("chat")+" Other"})[f.kind]||esc(f.kind)}</b> <small>${esc(f.name||"")}${f.email?" · "+esc(f.email):""} · ${fmtStamp(Date.parse(f.created_at))}</small><p class="fbmsg">${esc(f.message)}</p><small class="fbmeta">${esc((f.meta&&f.meta.screen)||"")} · ${esc(((f.meta&&f.meta.ua)||"").replace(/^Mozilla\/5\.0 /,"").slice(0,70))}</small></div>
          <div class="btns">${f.email?`<a class="btn small" href="mailto:${esc(f.email)}?subject=${encodeURIComponent("Re: your LiftLog feedback")}">Reply</a>`:""}<button class="btn small" data-fbdone="${f.id}">Done</button></div></div>`).join("")}</div>
@@ -4440,6 +4481,7 @@ function bindStats(){bindExQueue();
   const b=$("#statsback"); if(b) b.onclick=()=>{state.stats=null;render();window.scrollTo(0,0)};
   const r=$("#statsretry"); if(r) r.onclick=()=>openStats(state.stats.kind);
   document.querySelectorAll("[data-rview]").forEach(b=>b.onclick=()=>openProgView(b.dataset.rview));
+  document.querySelectorAll("[data-tapv]").forEach(b=>b.onclick=()=>{if(state.stats){state.stats.tapView=b.dataset.tapv;render()}});
   document.querySelectorAll("[data-fbdone]").forEach(b=>b.onclick=()=>{const id=+b.dataset.fbdone;window.LIFTLOG_RPC("resolve_feedback",{fid:id}).then(()=>{state.stats.feedback=state.stats.feedback.filter(x=>x.id!==id);render()}).catch(()=>toast("Couldn't update it"))});
   document.querySelectorAll("[data-rdis]").forEach(b=>armBtn(b,"Tap again",()=>window.LIFTLOG_RPC("dismiss_reports",{k:b.dataset.rdis}).then(()=>{state.stats.reports=state.stats.reports.filter(x=>x.key!==b.dataset.rdis);render();toast("Report dismissed")})));
   document.querySelectorAll("[data-rrm]").forEach(b=>armBtn(b,"Tap again to remove",()=>{const k=b.dataset.rrm;const p=pg.community.find(x=>x.key===k);if(!p)return;
@@ -4655,7 +4697,7 @@ function showUndo(label,onUndo){
 /* ---------- progress photos (kept on this phone only, never synced) ---------- */
 const PH_POSES=[["flex","Front flex","Face the camera, flex both arms up like a double-biceps."],["side","Side","Turn sideways, raise the arm nearest the camera over your head."],["arms","Arms out","Face the camera, arms straight out to the sides."],["back","Back","Turn your back to the camera, arms straight out to the sides."]];
 const PH={meta:[],ready:false,url:{},uord:[],db:null,gen:0,trash:[],trashT:0};
-function phDB(){if(PH.db)return PH.db;PH.db=new Promise((res,rej)=>{try{const r=indexedDB.open("ll-photos",1);r.onupgradeneeded=()=>{const s=r.result.createObjectStore("p",{keyPath:"id"});s.createIndex("d","d")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return PH.db}
+function phDB(){if(PH.db)return PH.db;PH.db=new Promise((res,rej)=>{try{const r=indexedDB.open("ll-photos"+(window.LL_PHSFX||""),1);r.onupgradeneeded=()=>{const s=r.result.createObjectStore("p",{keyPath:"id"});s.createIndex("d","d")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return PH.db}
 function phTx(mode,fn){return phDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction("p",mode),st=tx.objectStore("p");let out;const r=fn(st);if(r)r.onsuccess=()=>{out=r.result};tx.oncomplete=()=>res(out);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)}))}
 function phLoad(){return phTx("readonly",st=>{const out=[];const c=st.openCursor();c.onsuccess=()=>{const k=c.result;if(k){const v=k.value;out.push({id:v.id,d:v.d,pose:v.pose,t:v.t});k.continue()}};PH._tmp=out;return null}).then(()=>{PH.meta=(PH._tmp||[]).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);PH.ready=true}).catch(e=>{console.warn("photos",e);PH.ready=true;PH.fail=true})}
 function phDrop(id){if(PH.url[id]){URL.revokeObjectURL(PH.url[id]);delete PH.url[id]}PH.uord=PH.uord.filter(x=>x!==id)}
