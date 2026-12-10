@@ -902,7 +902,7 @@ a.form{font-size:12.5px;font-weight:600;color:var(--fg);text-decoration:none;bor
 .calc output{font-weight:700;text-align:center;padding:8px;border-radius:8px;background:var(--surface-2);min-width:0;overflow-wrap:anywhere}
 
 /* tabs */
-.cfab{position:fixed;right:16px;z-index:15;width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:none;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer;padding:0}.cfab.on{display:flex}.cfab svg{width:26px;height:26px}.cfab:active{transform:scale(.94)}
+.cfab{position:fixed;right:14px;z-index:15;width:50px;height:50px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:none;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer;padding:0}.cfab.on{display:flex}.cfab svg{width:24px;height:24px}.cfab:active{transform:scale(.94)}
 html[data-skin="noir"] .cfab{background:linear-gradient(135deg,#FF6A2B,#FF3D8B);box-shadow:0 8px 26px rgba(255,80,60,.45)}
 #coachov{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:30;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;max-width:640px;margin:0 auto}
 #coachov[hidden]{display:none}
@@ -5093,7 +5093,7 @@ function coachMd(t){const esc=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;").re
 function coachSync(){let f=$("#cfab");const a=$("#auth"),authOn=a&&getComputedStyle(a).display!=="none";const tabs=$("#tabs");
   const show=!!(tabs&&tabs.children.length)&&!authOn&&!window.__touring&&!$("#tourov")&&!state.loading&&!state.needsStart&&!$("#coachov");
   if(!f){if(!show)return;f=document.createElement("button");f.id="cfab";f.type="button";f.className="cfab";f.setAttribute("aria-label","Ask your coach");f.title="Ask your coach";f.innerHTML=CO_SPARK;f.onclick=openCoach;document.body.appendChild(f)}
-  f.classList.toggle("on",show);if(show){const b=(tabs.offsetHeight||60)+14;if(f.dataset.b!==String(b)){f.dataset.b=b;f.style.bottom=b+"px"}}}
+  f.classList.toggle("on",show);if(show){const b=(tabs.offsetHeight||60)+84;if(f.dataset.b!==String(b)){f.dataset.b=b;f.style.bottom=b+"px"}}}
 setInterval(coachSync,700);
 function coachSave(){try{ls.set("ll.coach",CO.msgs.slice(-30))}catch(e){}}
 function coachRender(){const ov=$("#coachov");if(!ov)return;const box=$("#comsgs",ov);
