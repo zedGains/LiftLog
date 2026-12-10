@@ -9,7 +9,7 @@ h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-transform:upper
 .meta{color:var(--muted);font-size:14px}a{color:var(--fg)}.back{display:inline-block;margin-bottom:8px;font-weight:600}
 ul{padding-left:20px}li{margin:4px 0}
 </style></head><body><main><a class="back" href="./">‹ Back to LiftLog</a>
-<h1>Privacy Policy</h1><p class="meta">Last updated December 5, 2026</p>
+<h1>Privacy Policy</h1><p class="meta">Last updated December 10, 2026</p>
 <p>LiftLog is a workout log. This page explains what it stores about you, who can see it, and how to remove it.</p>
 <h2>What we store</h2><ul>
 <li><b>Account:</b> your email address, your name, and a securely hashed password.</li>
@@ -25,8 +25,11 @@ ul{padding-left:20px}li{margin:4px 0}
 <p>If you publish a program, you'll see counts for it: how many people started it, follow it, liked it, and how many workouts its followers logged. You won't see who they are or what they lifted.</p>
 <p><b>Tap counts:</b> the app counts which buttons get tapped on which screen (for example "Settings, Sign out: 12 taps today") so we can remove things nobody uses. Only the button's code name, the screen and a daily count are sent. No name, account, workout, text you typed or device ID goes with it. You can turn this off in Settings → About LiftLog → <b>Help improve LiftLog</b>.</p>
 <p><b>Photos:</b> progress photos and your own exercise photos stay on your phone. They are never uploaded. If more than one account uses the app on the same phone, each one has its own photos.</p>
+<h2>Coach (AI helper)</h2>
+<p>The Coach button is optional and only sends something when you ask it a question. Each question goes through our server to <b>Anthropic</b>, the company that makes Claude, so it can write an answer. What is sent: your question, your last few messages with Coach, and a short text summary of your own log (exercise names, dates, best sets, workout counts and body weights) so it can answer questions about your training. Progress photos, your name, email and account details are <b>never</b> sent. Anthropic processes this only to answer you. We keep only a daily question count for each account, not the questions or answers. Your chat with Coach is saved on your phone only, and you can clear it any time from the Coach screen.</p>
+<p>Coach is an AI and can be wrong. It is not a doctor. Ask a doctor or physio about pain, injuries or health conditions.</p>
 <h2>Where it's kept</h2>
-<p>Data is stored with Supabase (database and sign-in, United States) and the app is served by Vercel. Fonts load from Google Fonts. These providers process data only to run the service.</p>
+<p>Data is stored with Supabase (database and sign-in, United States) and the app is served by Vercel. Fonts load from Google Fonts. Coach questions go to Anthropic (see above). These providers process data only to run the service.</p>
 <h2>Your choices</h2><ul>
 <li><b>Download your data:</b> Log tab → Account → <b>Download my data</b>.</li>
 <li><b>Delete your account:</b> Log tab → Account → <b>Delete my account</b>. This permanently removes your account, logs and published programs.</li>

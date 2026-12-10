@@ -902,6 +902,25 @@ a.form{font-size:12.5px;font-weight:600;color:var(--fg);text-decoration:none;bor
 .calc output{font-weight:700;text-align:center;padding:8px;border-radius:8px;background:var(--surface-2);min-width:0;overflow-wrap:anywhere}
 
 /* tabs */
+.cfab{position:fixed;right:16px;z-index:15;width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:none;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer;padding:0}.cfab.on{display:flex}.cfab svg{width:26px;height:26px}.cfab:active{transform:scale(.94)}
+html[data-skin="noir"] .cfab{background:linear-gradient(135deg,#FF6A2B,#FF3D8B);box-shadow:0 8px 26px rgba(255,80,60,.45)}
+#coachov{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:30;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+#coachov[hidden]{display:none}
+.co-hd{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;border-bottom:1px solid var(--line)}.co-hd>div{flex:1;min-width:0}.co-hd b{display:block;font:800 20px var(--display,var(--body));text-transform:uppercase;letter-spacing:.06em}.co-hd small{color:var(--muted);font-size:12px}
+.co-av{width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}html[data-skin="noir"] .co-av{background:linear-gradient(135deg,#FF6A2B,#FF3D8B)}.co-av svg{width:20px;height:20px}
+.co-ib{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none;font-size:15px}.co-ib:focus-visible{outline:2px solid var(--accent)}
+.co-msgs{flex:1;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.co-u,.co-a{max-width:86%;padding:10px 14px;font-size:15.5px;line-height:1.4;overflow-wrap:anywhere}
+.co-u{align-self:flex-end;background:var(--accent);color:#fff;border-radius:18px 18px 4px 18px;white-space:pre-wrap}html[data-skin="noir"] .co-u{background:linear-gradient(135deg,#FF6A2B,#FF3D8B)}
+.co-a{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:18px 18px 18px 4px}.co-a p{margin:0}.co-a p+p,.co-a p+ul,.co-a ul+p{margin-top:8px}.co-a ul{margin:0;padding-inline-start:20px}.co-a li{margin:3px 0}.co-a b{font-weight:700}
+.co-a.err{border-color:var(--accent);color:var(--fg)}
+.co-tag{display:inline-block;margin-top:8px;font:700 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--blue,var(--accent));border:1px solid currentColor;border-radius:999px;padding:3px 9px;opacity:.9}
+.co-dots{display:inline-flex;gap:5px;padding:4px 0}.co-dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:codot 1s infinite ease-in-out}.co-dots i:nth-child(2){animation-delay:.15s}.co-dots i:nth-child(3){animation-delay:.3s}@keyframes codot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.co-sug{display:flex;gap:8px;padding:6px 14px 8px;overflow-x:auto;scrollbar-width:none}.co-sug::-webkit-scrollbar{display:none}.co-sug button{all:unset;cursor:pointer;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 14px;font-size:14px}.co-sug button:focus-visible{outline:2px solid var(--accent)}
+.co-in{display:flex;gap:10px;align-items:flex-end;padding:4px 14px 6px}.co-in textarea{flex:1;resize:none;max-height:120px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:22px;padding:11px 16px;font:16px/1.3 var(--body);outline:none}.co-in textarea:focus{border-color:var(--accent)}
+.co-send{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}html[data-skin="noir"] .co-send{background:linear-gradient(135deg,#FF6A2B,#FF3D8B)}.co-send:disabled{opacity:.45}
+.co-disc{text-align:center;color:var(--muted);font-size:11.5px;margin:0;padding:2px 20px calc(10px + env(safe-area-inset-bottom,0px))}
+.co-gate{padding:24px 22px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}.co-gate h3{margin:0;font:800 26px var(--display,var(--body));text-transform:uppercase}.co-gate p{margin:0;color:var(--muted);line-height:1.5}.co-gate a{color:var(--accent)}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs nav{max-width:560px;margin:0 auto;display:flex;height:var(--tabh);overflow-x:auto;scrollbar-width:none}
 .tabs nav::-webkit-scrollbar{display:none}
@@ -5035,6 +5054,91 @@ function openBwAll(){const sh=$("#sheet"),L=(plan.weighins||[]).filter(x=>x&&x.w
    <div class="btns"><button class="btn" id="closesheet" style="flex:1">Close</button></div>`;
   bindBwList(sh);$("#closesheet",sh).onclick=closeSheet;if(sh.hidden){sh.hidden=false;$("#scrim").hidden=false;sh.scrollTop=0}state.open="__bwall"}
 
+
+/* ---------- Coach: an AI helper you can ask about your log and about the app ---------- */
+const CO={msgs:(()=>{try{const v=ls.get("ll.coach",[]);return Array.isArray(v)?v.filter(m=>m&&(m.r==="u"||m.r==="a")&&typeof m.t==="string").slice(-30):[]}catch(e){return []}})(),busy:false,left:null,err:""};
+const CO_SPARK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>';
+/* a short text summary of the person's own log; this is the only data about them that Coach receives (never photos) */
+function coachDigest(){
+  const U=wU(),ex={},days={},months={};
+  Object.values(state.logs||{}).forEach(doc=>((doc&&doc.entries)||[]).forEach(e=>{
+    if(!e||!e.done||!e.date)return;const nm=String(e.name||"").trim();if(!nm)return;
+    days[e.date]=days[e.date]||e.dt||e.dl||"";
+    const x=ex[nm]||(ex[nm]={nm,type:e.type||"lift",first:e.date,last:e.date,n:0,best:null,bs:-1,rec:[]});
+    x.n++;if(e.date<x.first)x.first=e.date;if(e.date>x.last)x.last=e.date;
+    const ss=(e.sets||[]).filter(s=>s&&s.k!=="w"&&(Number(s.w)>0||Number(s.r)>0));if(!ss.length)return;
+    let txt,score;
+    if(x.type==="cardio"){const m=Number(ss[0].w)||0;txt=m?m+" min":"done";score=m}
+    else{const t=ss.slice().sort((a,b)=>(Number(b.w)||0)*(1+(Number(b.r)||0)/30)-(Number(a.w)||0)*(1+(Number(a.r)||0)/30))[0],w=Number(t.w)||0,r=Number(t.r)||0;txt=(w?toDisp(w)+U+" x ":"")+(r?r+" reps":"");score=w*(1+r/30)||r}
+    if(score>x.bs){x.bs=score;x.best={txt,d:e.date}}
+    x.rec.push([e.date,txt])}));
+  const L=[`Units: ${U}. Goal: ${plan.goal||"not set"}.`];
+  const ds=Object.keys(days).sort();
+  if(ds.length){ds.forEach(d=>{const m=d.slice(0,7);months[m]=(months[m]||0)+1});
+    L.push(`Workout days logged: ${ds.length}, first ${ds[0]}, latest ${ds[ds.length-1]}.`);
+    L.push("Workout days per month: "+Object.keys(months).sort().slice(-12).map(m=>m+" "+months[m]).join(", ")+".");
+    L.push("Latest workout days (newest first): "+ds.slice(-14).reverse().map(d=>d+(days[d]?" "+days[d]:"")).join("; ")+".")}
+  else L.push("No workouts logged yet.");
+  try{const sc=[1,2,3,4,5,6,0].map(i=>{const k=schedOf(i);return k&&DAYS[k]?WD_LONG[i].slice(0,3)+" "+DAYS[k].title:""}).filter(Boolean);if(sc.length)L.push("Weekly schedule: "+sc.join(", ")+".")}catch(e){}
+  const W=(plan.weighins||[]).filter(x=>x&&x.w>0).slice().sort((a,b)=>a.d<b.d?-1:1);
+  if(W.length){const v=W.map(x=>toDisp(x.w));L.push(`Body weight (${U}): ${W.length} weigh-ins, first ${W[0].d} ${v[0]}, latest ${W[W.length-1].d} ${v[v.length-1]}, lowest ${Math.min(...v)}, highest ${Math.max(...v)}. Last 10: ${W.slice(-10).map((x,i)=>x.d+" "+toDisp(x.w)).join(", ")}.`)}
+  const list=Object.values(ex).sort((a,b)=>b.n-a.n||(a.last<b.last?1:-1)).slice(0,60);
+  if(list.length){L.push("Exercises (name [type]: first/last date, sessions, best set, recent top sets):");
+    list.forEach(x=>L.push(`- ${x.nm} [${x.type}]: first ${x.first}, last ${x.last}, ${x.n} sessions${x.best?`, best ${x.best.txt} on ${x.best.d}`:""}${x.rec.length?`; recent ${x.rec.sort((a,b)=>a[0]<b[0]?1:-1).slice(0,3).map(r=>r[0]+" "+r[1]).join(", ")}`:""}`))}
+  let s=L.join("\n");if(s.length>13500)s=s.slice(0,13500);return s}
+function coachMd(t){const esc=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+  let out="",inUl=false,para=[];const fl=()=>{if(para.length){out+="<p>"+para.join("<br>")+"</p>";para=[]}};
+  String(t).split(/\n/).forEach(l=>{const m=/^\s*[-*•]\s+(.*)$/.exec(l);if(m){fl();if(!inUl){out+="<ul>";inUl=true}out+="<li>"+inl(m[1])+"</li>"}else{if(inUl){out+="</ul>";inUl=false}if(l.trim())para.push(inl(l));else fl()}});
+  fl();if(inUl)out+="</ul>";return out}
+function coachSync(){let f=$("#cfab");const a=$("#auth"),authOn=a&&getComputedStyle(a).display!=="none";const tabs=$("#tabs");
+  const show=!!(tabs&&tabs.children.length)&&!authOn&&!window.__touring&&!$("#tourov")&&!state.loading&&!state.needsStart&&!$("#coachov");
+  if(!f){if(!show)return;f=document.createElement("button");f.id="cfab";f.type="button";f.className="cfab";f.setAttribute("aria-label","Ask your coach");f.title="Ask your coach";f.innerHTML=CO_SPARK;f.onclick=openCoach;document.body.appendChild(f)}
+  f.classList.toggle("on",show);if(show){const b=(tabs.offsetHeight||60)+14;if(f.dataset.b!==String(b)){f.dataset.b=b;f.style.bottom=b+"px"}}}
+setInterval(coachSync,700);
+function coachSave(){try{ls.set("ll.coach",CO.msgs.slice(-30))}catch(e){}}
+function coachRender(){const ov=$("#coachov");if(!ov)return;const box=$("#comsgs",ov);
+  let h="";CO.msgs.forEach(m=>{h+=m.r==="u"?`<div class="co-u" data-noi18n></div>`:`<div class="co-a" data-noi18n></div>`});
+  if(!CO.msgs.length)h=`<div class="co-a"><p>Hi! Ask me about your workouts, your weight, or how to use LiftLog.</p></div>`;
+  if(CO.busy)h+=`<div class="co-a"><span class="co-dots"><i></i><i></i><i></i></span></div>`;
+  if(CO.err)h+=`<div class="co-a err"><p>${esc(CO.err)}</p></div>`;
+  box.innerHTML=h;const els=[...box.querySelectorAll("[data-noi18n]")];CO.msgs.forEach((m,i)=>{const el=els[i];if(!el)return;if(m.r==="u")el.textContent=m.t;else{el.innerHTML=coachMd(m.t)+(m.log?`<div class="co-tag">From your log</div>`:"")}});
+  box.scrollTop=box.scrollHeight;
+  const sug=$("#cosug",ov);sug.innerHTML=CO.msgs.length||CO.busy?"":["What was my last workout?","How is my weight trending?","How do I add an exercise?"].map(q=>`<button type="button">${q}</button>`).join("");
+  sug.querySelectorAll("button").forEach(b=>b.onclick=()=>coachAsk(trx(b.textContent)));
+  const dis=$("#codisc",ov);dis.textContent=CO.left!=null?(CO.left===1?"1 question left today":`${CO.left} questions left today`):"Coach is an AI and can be wrong. Not medical advice.";
+  $("#cosend",ov).disabled=CO.busy}
+function openCoach(){if($("#coachov"))return;CO.err="";
+  const ov=document.createElement("div");ov.id="coachov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Coach");
+  const hd=`<div class="co-hd"><span class="co-av">${CO_SPARK}</span><div><b>Coach</b><small>Knows your logs. Not a doctor.</small></div><button id="coclr" class="co-ib" type="button" aria-label="New chat" title="New chat">↺</button><button id="coclose" class="co-ib" type="button" aria-label="Close">✕</button></div>`;
+  if(!ls.get("ll.coachOk",false)){
+    ov.innerHTML=hd+`<div class="co-gate"><h3>Before you start</h3><p>Your questions, plus a short text summary of your log (exercise names, dates, best sets and body weights), are sent to an AI service from Anthropic to write each answer. Your photos, name and email are never sent. Coach can be wrong and isn't medical advice.</p><p><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p><button class="btn primary" id="cogo" type="button">Start chatting</button></div>`;
+    document.body.appendChild(ov);$("#coclose",ov).onclick=coachClose;$("#coclr",ov).hidden=true;$("#cogo",ov).onclick=()=>{ls.set("ll.coachOk",true);ov.remove();openCoach()};coachFit(ov);return}
+  ov.innerHTML=hd+`<div class="co-msgs" id="comsgs" aria-live="polite"></div><div class="co-sug" id="cosug"></div><form class="co-in" id="coform"><textarea id="coin" rows="1" maxlength="500" placeholder="Ask about your training…" aria-label="Ask about your training\u2026"></textarea><button class="co-send" id="cosend" type="submit" aria-label="Send">↑</button></form><p class="co-disc" id="codisc"></p>`;
+  document.body.appendChild(ov);coachFit(ov);
+  $("#coclose",ov).onclick=coachClose;$("#coclr",ov).onclick=()=>{if(CO.busy)return;CO.msgs=[];CO.err="";CO.left=null;coachSave();coachRender()};
+  const ta=$("#coin",ov),form=$("#coform",ov);
+  ta.oninput=()=>{ta.style.height="auto";ta.style.height=Math.min(120,ta.scrollHeight)+"px"};
+  ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event("submit",{cancelable:true}))}};
+  form.onsubmit=e=>{e.preventDefault();const q=ta.value.trim();if(!q||CO.busy)return;ta.value="";ta.style.height="auto";coachAsk(q)};
+  coachRender();coachSync()}
+function coachFit(ov){const vv=window.visualViewport;if(!vv)return;const f=()=>{if(!ov.isConnected)return;ov.style.height=vv.height+"px";ov.style.transform=`translateY(${vv.offsetTop}px)`;const b=$("#comsgs",ov);if(b)b.scrollTop=b.scrollHeight};vv.addEventListener("resize",f);vv.addEventListener("scroll",f);f()}
+function coachClose(){const ov=$("#coachov");if(ov)ov.remove();coachSync()}
+async function coachAsk(q){if(CO.busy)return;CO.err="";CO.msgs.push({r:"u",t:q});CO.msgs=CO.msgs.slice(-30);CO.busy=true;coachSave();coachRender();
+  const fail=m=>{CO.busy=false;CO.err=m;coachRender()};
+  try{
+    const cfg=window.LIFTLOG_CONFIG||{};if(!cfg.supabaseUrl||!window.__sb)return fail(trx("Sign in to use Coach."));
+    const {data}=await window.__sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;if(!tok)return fail(trx("Sign in to use Coach."));
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),50000);
+    let res;try{res=await fetch(cfg.supabaseUrl+"/functions/v1/coach",{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok,"apikey":cfg.supabaseAnonKey||""},
+      body:JSON.stringify({messages:CO.msgs.slice(-8).map(m=>({role:m.r==="u"?"user":"assistant",content:m.t})),digest:coachDigest(),lang:(window.LIFTLOG_I18N&&window.LIFTLOG_I18N.lang)||"en",today:ymd()+" "+WD_LONG[nowD().getDay()]})})}finally{clearTimeout(to)}
+    let j={};try{j=await res.json()}catch(e){}
+    if(res.status===429||j.error==="limit")return fail(trx(`You've used all ${j.limit||10} questions for today. Try again tomorrow.`));
+    if(res.status===404||res.status===503||j.error==="not_setup")return fail(trx("Coach isn't set up yet. Try again later."));
+    if(res.status===401)return fail(trx("Sign in to use Coach."));
+    if(!res.ok||!j.answer)return fail(trx("Coach couldn't answer. Try again."));
+    let t=String(j.answer),log=false;if(/\n?\s*\[LOG\]\s*$/i.test(t)){log=true;t=t.replace(/\n?\s*\[LOG\]\s*$/i,"").trim()}
+    CO.msgs.push({r:"a",t,log});CO.msgs=CO.msgs.slice(-30);CO.busy=false;if(typeof j.left==="number")CO.left=j.left;coachSave();coachRender()
+  }catch(e){console.warn("coach",e);fail(trx("No connection. Try again."))}}
 /* ---------- transformation report (PDF built on this phone, loaded only when asked for) ---------- */
 const REP={range:"all",photos:true,log:true,print:false,busy:false,res:null};
 function loadReportJS(){return window.LLReport?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="report.js";s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
