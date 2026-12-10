@@ -4776,8 +4776,8 @@ function phCard(){const D=phDates();const info=`<button class="infob" id="phinfo
   const n=PH.meta.filter(m=>m.d===b).length;
   return `<div class="panel" id="phpanel">${head}<p class="sml"><span>Last set:</span> <span>${phDate(b)}</span> · <span>${n===1?"1 pose":`${n} poses`}</span><br>${nxt}</p>
    ${D.length>1?`<div class="ph2">${phFig(phOf(a,pa),"Start",[phDate(a),phW(a)].filter(Boolean).join(" · "))}${phFig(phOf(b,pb),phSpan(phGap(a,b)),[phDate(b),phW(b)].filter(Boolean).join(" · "))}</div>
-   <button class="btn" id="phcmp" type="button" style="width:100%">Compare all poses</button>`:`<div class="ph2">${phFig(phOf(b,phFirst(b)),"Start",phDate(b))}<figure class="phfig phnext"><div class="phnone"><span>Your next set goes here</span></div></figure></div>`}${lock}</div>`}
-function bindPh(){const q=id=>document.getElementById(id);const g=q("phgo");if(g)g.onclick=()=>openPhCap();const c=q("phcmp");if(c)c.onclick=()=>openPhCmp();
+   <button class="btn" id="phcmp" type="button" style="width:100%">Compare all poses</button>`:`<div class="ph2">${phFig(phOf(b,phFirst(b)),"Start",phDate(b))}<figure class="phfig phnext"><div class="phnone"><span>Your next set goes here</span></div></figure></div>`}${lock}<button class="btn" id="phrep" type="button" style="width:100%;margin-top:10px">Download report (PDF)</button></div>`}
+function bindPh(){const q=id=>document.getElementById(id);const g=q("phgo");if(g)g.onclick=()=>openPhCap();const c=q("phcmp");if(c)c.onclick=()=>openPhCmp();const rp=q("phrep");if(rp)rp.onclick=openReport;
   const i=q("phinfo");if(i)i.onclick=()=>toast(i.title,12000);const p=q("phpanel");if(p){phHydrate(p);p.querySelectorAll(".phfig img").forEach(im=>im.onclick=()=>openPhCmp())}
   if(!PH.ready&&!PH._loading){PH._loading=true;phLoad().then(()=>{if(state.tab==="plan"&&document.getElementById("phpanel")){const el=document.getElementById("phpanel");const t=document.createElement("div");t.innerHTML=phCard();el.replaceWith(t.firstElementChild);bindPh()}})}}
 /* one camera at a time: every start/stop bumps PH.gen, and a camera that answers late for an old request is switched off */
@@ -5013,7 +5013,7 @@ function weightPanel(){
    ${!last?`<p>Log your weight now and then to see your trend. It also keeps calorie estimates accurate.</p>`
     :view==="week"?weightWeekly()
     :`<div class="stats"><div><b>${toDisp(last.w)}</b><small>${wU()} now</small></div><div><b class="bw${jc(ch)}">${ch==null?"—":f(ch)}</b><small>${ch==null?"log again to track":wU()+" since "+fmtDate(first.d)}</small></div><div><b class="bw${jc(wk)}">${wk==null?"—":f(wk)}</b><small>${wU()} / week avg</small></div></div>${weightChart(list)}`}
-   ${bwRecent()}</div>`;
+   ${bwRecent()}${last&&list.length>1?`<button class="btn" id="bwrep" type="button" style="width:100%;margin-top:12px">Download report (PDF)</button>`:""}</div>`;
 }
 /* ---------- weigh-in times: recent list, full list, consistency tip ---------- */
 function clockT(ms){return ms?tzD(ms).toLocaleTimeString(LOC,{hour:"numeric",minute:"2-digit"}):""}
@@ -5028,12 +5028,44 @@ function bwRecent(){const L=(plan.weighins||[]).filter(x=>x&&x.w>0);if(!L.length
    ${u?`<div class="consist">${CLK}<span><span>You usually weigh in around</span> <b>${u.at}</b>.${u.off?` <span>${u.off===1?"One weigh-in this week was 2+ hours off that, which can throw the number off a little.":`${u.off} weigh-ins this week were 2+ hours off that, which can throw the number off a little.`}</span>`:` <span>Same time each day keeps the median honest.</span>`}</span></div>`:""}</div>`}
 function bwDelete(d){const prev=(plan.weighins||[]).find(x=>x.d===d);if(!prev)return;if(d===ymd())try{pushMark("unweigh")}catch(e){}plan.weighins=(plan.weighins||[]).filter(x=>x.d!==d);plan.bwDel={...(plan.bwDel||{}),[d]:Date.now()};savePlan();render();if(state.open==="__bwall")openBwAll();
   showUndo("Weigh-in deleted",()=>{const del={...(plan.bwDel||{})};delete del[d];plan.bwDel=del;const l=(plan.weighins||[]).filter(x=>x.d!==d);l.push({...prev,t:Date.now()});l.sort((a,b)=>a.d<b.d?-1:1);plan.weighins=l;savePlan();render();if(state.open==="__bwall")openBwAll()})}
-function bindBwList(root){(root||document).querySelectorAll("[data-bwdel]").forEach(b=>b.onclick=()=>bwDelete(b.dataset.bwdel));const a=$("#bwall");if(a)a.onclick=openBwAll}
+function bindBwList(root){(root||document).querySelectorAll("[data-bwdel]").forEach(b=>b.onclick=()=>bwDelete(b.dataset.bwdel));const a=$("#bwall");if(a)a.onclick=openBwAll;const rp=$("#bwrep");if(rp)rp.onclick=openReport}
 function openBwAll(){const sh=$("#sheet"),L=(plan.weighins||[]).filter(x=>x&&x.w>0).slice().reverse();let cur="";
   sh.innerHTML=`<div class="grab"></div><h3 id="sheet-title">All weigh-ins</h3><p class="sml"><span>${L.length===1?"1 weigh-in":`${L.length} weigh-ins`}</span></p>
    <div class="wlist" style="border:0;margin-top:0">${L.map(x=>{const k=x.d.slice(0,7);let h="";if(k!==cur){cur=k;h=`<div class="mdlbl" style="margin:14px 0 2px">${histMonth(x.d)}</div>`}return h+bwRow(x)}).join("")}</div>
    <div class="btns"><button class="btn" id="closesheet" style="flex:1">Close</button></div>`;
   bindBwList(sh);$("#closesheet",sh).onclick=closeSheet;if(sh.hidden){sh.hidden=false;$("#scrim").hidden=false;sh.scrollTop=0}state.open="__bwall"}
+
+/* ---------- transformation report (PDF built on this phone, loaded only when asked for) ---------- */
+const REP={range:"all",photos:true,log:true,print:false,busy:false,res:null};
+function loadReportJS(){return window.LLReport?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="report.js";s.onload=res;s.onerror=()=>rej(new Error("load"));document.head.appendChild(s)})}
+function repHas(){const W=(plan.weighins||[]).filter(x=>x&&x.w>0).length;return {W,P:(PH.ready&&!PH.fail)?phDates().length:0}}
+function openReport(){const sh=$("#sheet");if(REP.busy)return;REP.res=null;const h=repHas();
+  if(!h.W&&!h.P){toast("Log a weigh-in or take photos first to make a report.");return}
+  const sw=(id,on,label,sub)=>`<div class="remonrow"><span><b>${label}</b>${sub?`<small style="display:block;margin-top:2px;font-weight:400;color:var(--muted)">${sub}</small>`:""}</span><button class="tg ${on?"on":""}" type="button" role="switch" id="${id}" aria-checked="${on}" aria-label="${label}"></button></div>`;
+  sh.innerHTML=`<div class="grab"></div><h3 id="sheet-title">Transformation report</h3>
+   <p class="sml"><span>Your weight chart, every weigh-in and your photos side by side, as a PDF you can save or share. It is made on this phone and nothing is uploaded.</span></p>
+   ${h.W?`<div class="mdlbl" style="margin:14px 0 8px">Time range</div><span class="mdtabs" role="group" aria-label="Time range">${[["all","All time"],["90","Last 90 days"],["30","Last 30 days"]].map(([k,l])=>`<button type="button" data-rrange="${k}" class="${REP.range===k?"on":""}" aria-pressed="${REP.range===k}">${l}</button>`).join("")}</span>`:""}
+   ${h.P?sw("rep-ph",REP.photos,"Include photos"):""}
+   ${h.W>1?sw("rep-log",REP.log,"Include every weigh-in"):""}
+   ${sw("rep-pr",REP.print,"Print-friendly","White background, saves ink")}
+   <div id="repstat" class="sml" style="min-height:22px;margin-top:10px" aria-live="polite"></div>
+   <div class="btns" id="repbtns"><button class="btn" id="closesheet" type="button">Close</button><button class="btn primary" id="repgo" type="button" style="flex:1">Create PDF</button></div>`;
+  sh.querySelectorAll("[data-rrange]").forEach(b=>b.onclick=()=>{REP.range=b.dataset.rrange;sh.querySelectorAll("[data-rrange]").forEach(x=>{const on=x.dataset.rrange===REP.range;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)})});
+  [["rep-ph","photos"],["rep-log","log"],["rep-pr","print"]].forEach(([id,k])=>{const b=$("#"+id,sh);if(b)b.onclick=()=>{REP[k]=!REP[k];b.classList.toggle("on",REP[k]);b.setAttribute("aria-checked",REP[k])}});
+  $("#closesheet",sh).onclick=closeSheet;$("#repgo",sh).onclick=repMake;
+  if(sh.hidden){sh.hidden=false;$("#scrim").hidden=false;sh.scrollTop=0}state.open="__rep"}
+async function repMake(){const sh=$("#sheet"),st=$("#repstat",sh),go=$("#repgo",sh);if(REP.busy)return;REP.busy=true;go.disabled=true;go.textContent=trx("Making your report…");
+  try{await loadReportJS();const h=repHas();
+    const r=await window.LLReport.build({range:REP.range,photos:REP.photos&&h.P>0,log:REP.log&&h.W>1,print:REP.print},(i,n)=>{st.textContent=trx(`Making page ${i} of ${n}…`)});
+    REP.res=r;REP.busy=false;if(state.open!=="__rep")return;
+    const f=(()=>{try{return new File([r.blob],r.name,{type:"application/pdf"})}catch(e){return null}})();REP.file=f;
+    const canShare=!!(f&&navigator.canShare&&navigator.canShare({files:[f]}));
+    sh.innerHTML=`<div class="grab"></div><h3 id="sheet-title">Your report is ready</h3><p class="sml"><span>${r.pages===1?"1 page":`${r.pages} pages`}</span> · <span>${Math.max(1,Math.round(r.blob.size/1024))} KB</span></p>
+     ${r.preview?`<img alt="" src="${r.preview}" style="display:block;width:min(260px,70%);margin:12px auto;border-radius:10px;border:1px solid var(--line)" data-noi18n>`:""}
+     <div class="btns" style="flex-wrap:wrap"><button class="btn" id="closesheet" type="button">Close</button>${canShare?`<button class="btn" id="repdl" type="button">Download</button><button class="btn primary" id="repsh" type="button" style="flex:1">Share or save</button>`:`<button class="btn primary" id="repdl" type="button" style="flex:1">Download</button>`}</div>`;
+    $("#closesheet",sh).onclick=closeSheet;$("#repdl",sh).onclick=repDownload;const s=$("#repsh",sh);if(s)s.onclick=async()=>{try{await navigator.share({files:[f],title:"LiftLog report"})}catch(e){if(e&&e.name!=="AbortError")repDownload()}}
+  }catch(e){console.warn("report",e);REP.busy=false;if(state.open==="__rep"&&go.isConnected){go.disabled=false;go.textContent=trx("Create PDF");st.textContent=trx("Couldn't make the report. Try again.")}}}
+function repDownload(){const r=REP.res;if(!r)return;const u=URL.createObjectURL(r.blob),a=document.createElement("a");a.href=u;a.download=r.name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)}
 /* ---------- reminders: phone notifications (via the LiftLog reminder server) + calendar file ---------- */
 const WD_MON=[1,2,3,4,5,6,0];const WD_1=["S","M","T","W","T","F","S"];
 function trainDays(){return [0,1,2,3,4,5,6].filter(w=>schedOf(w))}
