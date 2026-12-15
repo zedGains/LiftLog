@@ -5221,7 +5221,17 @@ let remT=0;function remAutoSync(){clearTimeout(remT);remT=setTimeout(()=>{remSyn
 function pushMark(kind){const ep=ls.get("ll.pushEp","");if(!ep||!window.__sb)return;window.__sb.rpc("push_mark",{p_endpoint:ep,p_kind:kind,p_day:ymd()}).then(()=>{},()=>{})}
 async function pushOff(){const ep=ls.get("ll.pushEp","");try{const reg=await swReady(),sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
   if(ep&&window.__sb)await window.__sb.rpc("push_remove",{p_endpoint:ep}).then(()=>{},()=>{});ls.set("ll.pushEp","");ls.set("ll.pushHash","")}
-async function pushTest(){const ep=ls.get("ll.pushEp","");const r=await fetch((window.LIFTLOG_CONFIG||{}).supabaseUrl+"/functions/v1/reminder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({test:ep,body:trx("Reminders are working. Harder than last time.")})});if(!r.ok)throw new Error("test "+r.status)}
+async function pushTest(){const ep=ls.get("ll.pushEp","");const r=await fetch((window.LIFTLOG_CONFIG||{}).supabaseUrl+"/functions/v1/reminder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({test:ep,body:trx("Reminders are working. Harder than last time.")})});if(!r.ok){let j=null;try{j=await r.json()}catch(e){}const er=new Error("test "+r.status);er.code=r.status;er.body=j;throw er}}
+function pushWhy(e){const c=e&&e.code,b=e&&e.body&&e.body.error?String(e.body.error):"",m=String(e&&(e.message||e.details||e)||"");
+  if(c===404&&!b)return"The reminder function wasn't found on the server. It must be deployed with the exact name reminder (404).";
+  if(c===500&&/^keys:/.test(b))return"The reminder server can't read its key table ("+b.slice(0,80)+"). Run reminders.sql in Supabase.";
+  if(c===500)return"The reminder server hit an error: "+b.slice(0,90);
+  if(c===401||c===403)return"The server refused the request ("+c+"). In Supabase, open the reminder function and turn off Verify JWT, then deploy again.";
+  if(c===502)return"Your phone's push service rejected the notification ("+(b||"502")+"). Turn notifications off and on again.";
+  if(c===404)return"This device isn't registered on the server yet.";
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))return"Couldn't reach the server. Check your connection and try again.";
+  if(/push_save|schema cache|function public/i.test(m))return"The server is missing its reminder setup. Run reminders.sql in Supabase. ("+m.slice(0,80)+")";
+  return"Couldn't send a test: "+m.slice(0,110)}
 function remPanel(){const L=remList(),st=pushState();const bell=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${REM_IC.bell}</svg>`;
   const banner=st==="on"?`<div class="pon">${ic("check")}<span><b>Notifications are on for this device.</b> <button class="linkbtn" id="ptest" type="button">Send a test</button> · <button class="linkbtn" id="poff" type="button">Turn off</button></span></div>`
    :st==="ios-home"?`<div class="pbanner">${bell}<div><b>Turn on notifications</b><small>On iPhone, reminders only work from the Home Screen app. In Safari, tap Share, then Add to Home Screen, then open LiftLog from your Home Screen and come back here.</small></div></div>`
@@ -5238,8 +5248,12 @@ function bindRem(){const q=id=>document.getElementById(id);
     if(r.on&&r.kind==="workout"&&!trainDays().length)toast("Set your training days in Week pattern first");else if(r.on&&pushState()==="off")toast("Tap Allow notifications so reminders can reach you");remAutoSync()});
   document.querySelectorAll("[data-remedit]").forEach(b=>b.onclick=()=>openRemEdit(b.dataset.remedit));
   const a=q("remadd");if(a)a.onclick=()=>openRemEdit(null);
-  const al=q("pallow");if(al)al.onclick=async()=>{al.disabled=true;try{await pushEnable();render();toast("Notifications on")}catch(e){al.disabled=false;toast(String(e&&e.message)==="denied"?"Notifications were blocked. You can allow them in your phone settings.":"Couldn't turn on notifications. The reminder server may not be set up yet.",7000)}};
-  const t=q("ptest");if(t)t.onclick=async()=>{try{await remSync(true);await pushTest();toast("Test sent. It should arrive in a few seconds.")}catch(e){toast("Couldn't send a test. The reminder server may not be set up yet.",7000)}};
+  const al=q("pallow");if(al)al.onclick=async()=>{al.disabled=true;try{await pushEnable();render();toast("Notifications on")}catch(e){al.disabled=false;toast(String(e&&e.message)==="denied"?"Notifications were blocked. You can allow them in your phone settings.":"Couldn't turn on notifications: "+pushWhy(e),12000)}};
+  const t=q("ptest");if(t)t.onclick=async()=>{t.disabled=true;try{await remSync(true);await pushTest();toast("Test sent. It should arrive in a few seconds.")}
+    catch(e){const c=e&&e.code;
+      if(c===404||c===403||c===410||c===502){ /* the server doesn't know this phone, or the phone's push address is stale: start fresh once */
+        try{await pushOff();await pushEnable();await pushTest();render();toast("Re-registered this phone. Test sent, it should arrive in a few seconds.",7000);return}catch(e2){e=e2}}
+      toast(pushWhy(e),12000)}finally{t.disabled=false}};
   const o=q("poff");if(o)o.onclick=async()=>{await pushOff();render();toast("Notifications off for this device")};
   const c=q("remcal");if(c)c.onclick=remCalendar}
 function openRemEdit(id){const sh=$("#sheet");const L=remList();const src=id?L.find(x=>x.id===id):null;if(id&&!src)return;
