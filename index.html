@@ -1575,7 +1575,7 @@ function extraItem(dayKey,x){
   const L=libById(x.ex);if(!L)return null;const type=L.type||"lift";
   return {id:x.hid||((L.custom?"c_":"x_")+L.id),...(x.abT!=null?{abB:true,abT:x.abT}:{}),...(x.lastK?{lastK:x.lastK}:{}),name:L.name,sets:x.sets,reps:x.reps,rs:Array.isArray(x.rs)&&x.rs.length?x.rs:null,drop:!!x.drop,type,target:L.g,g:L.g,p:L.p||G2M[L.g]||[],s:L.s||[],each:false,
     note:L.custom?`Your own exercise (${L.g}).`:"",alts:Array.isArray(x.alts)?x.alts:nearAlts(L),
-    sec:x.sec||sectionFor(L.g,dayKey),slot:dayKey+":+"+x.sid,dayKey,extra:x.sid,lib:L.id,custom:!!L.custom}}
+    sec:(x.sec&&x.hid?x.sec:sectionFor(L.g,dayKey)),slot:dayKey+":+"+x.sid,dayKey,extra:x.sid,lib:L.id,custom:!!L.custom}}
 function applyPick(it,exId,sets,reps,drop,rs){
   if(it.progMode){const L=libById(exId);if(L)it.onPick({name:L.name,g:L.g,type:L.type||"lift",sets,reps,...(rs&&rs.length?{rs}:{}),drop:!!drop,p:L.p||G2M[L.g]||[],s:L.s||[],eq:L.eq||"Custom"});savePlan();return}
   if(it.addMode){const sid=Date.now().toString(36);(plan.extra[it.dayKey]=plan.extra[it.dayKey]||[]).push({sid,ex:exId,sets,reps,drop});
@@ -1586,7 +1586,7 @@ function applyPick(it,exId,sets,reps,drop,rs){
     const ps=state.pendingSuper; if(ps&&ps.day===it.dayKey){state.pendingSuper=null;setSuper(it.dayKey,ps.slot,it.dayKey+":+"+sid)}}
   else if(it.extra){const x=(plan.extra[it.dayKey]||[]).find(y=>y.sid===it.extra);if(x){Object.assign(x,{ex:exId,sets,reps,drop});if(rs&&rs.length)x.rs=rs;else delete x.rs;
     // a copied exercise (strength day) is now a different exercise: drop the copy and the old history link
-    delete x.t;delete x.hid;delete x.alts}}
+    delete x.t;delete x.hid;delete x.alts;delete x.sec}}
   else plan.slots[it.slot]={ex:exId,sets,reps,drop};
   if(!it.addMode&&it.slot) delete plan.sets[it.slot];
   savePlan();
